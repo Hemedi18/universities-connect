@@ -652,8 +652,8 @@
         <a href="{% url 'customer:home' %}" class="uc-tab {% if request.resolver_match.app_name == 'customer' and request.resolver_match.url_name == 'home' and not request.GET.view %}is-active{% endif %}">
             <i class="bi bi-house-door-fill"></i><span>{% trans "Home" %}</span>
         </a>
-        <a href="{% url 'customer:home' %}?view=shop" class="uc-tab {% if request.GET.view == 'shop' or request.GET.category %}is-active{% endif %}">
-            <i class="bi bi-grid-fill"></i><span>{% trans "Categories" %}</span>
+        <a href="{% url 'customer:saved' %}" class="uc-tab">
+            <i class="bi bi-heart"></i><span>{% trans "Saved" %}</span>
         </a>
         <a href="{% url 'customer:view_cart' %}" class="uc-tab {% if request.resolver_match.url_name == 'view_cart' %}is-active{% endif %}">
             <i class="bi bi-cart3"></i><span>{% trans "Cart" %}</span>
@@ -664,7 +664,7 @@
             {% if unread_messages_count %}<em class="uc-tab-badge">{{ unread_messages_count }}</em>{% endif %}
         </a>
         <a href="{% if user.is_authenticated %}{% url 'users:home' %}{% else %}{% url 'users:login' %}{% endif %}" class="uc-tab {% if request.resolver_match.app_name == 'users' %}is-active{% endif %}">
-            <i class="bi bi-person"></i><span>{% trans "Profile" %}</span>
+            <i class="bi bi-person"></i><span>{% trans "Account" %}</span>
         </a>
     </nav>
 
@@ -705,7 +705,7 @@
                 <h4>{% trans "Customer Care" %}</h4>
                 <ul>
                     <li><a href="{% url 'customer:my_orders' %}">{% trans "My Orders" %}</a></li>
-                    <li><a href="{% url 'customer:view_cart' %}">{% trans "Saved items" %}</a></li>
+                    <li><a href="{% url 'customer:saved' %}">{% trans "Saved items" %}</a></li>
                     <li><a href="{% url 'users:home' %}">{% trans "My Account" %}</a></li>
                 </ul>
             </div>

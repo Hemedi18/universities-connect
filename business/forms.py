@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 
@@ -254,12 +255,12 @@ class ItemForm(forms.ModelForm):
         widgets = {
             "title": forms.TextInput(attrs={
                 "class": "form-control form-control-lg",
-                "placeholder": "e.g. iPhone 13 Pro 128GB Sierra Blue (Clean Condition)",
+                "placeholder": "iPhone 13 Pro 128GB",
                 "id": "id_product_title",
             }),
             "sku": forms.TextInput(attrs={
                 "class": "form-control",
-                "placeholder": "Auto-generated if left blank (e.g. UC-7A39B1)",
+                "placeholder": _("Generated automatically"),
             }),
             "condition": forms.Select(attrs={"class": "form-select", "id": "id_product_condition"}),
             "price": forms.NumberInput(attrs={
@@ -271,14 +272,14 @@ class ItemForm(forms.ModelForm):
             "compare_at_price": forms.NumberInput(attrs={
                 "step": "1",
                 "class": "form-control",
-                "placeholder": "Original Price (Optional)",
+                "placeholder": "0",
                 "id": "id_product_compare_price",
             }),
             "stock_quantity": forms.NumberInput(attrs={"class": "form-control", "min": "1"}),
             "description": forms.Textarea(attrs={
-                "rows": 5,
+                "rows": 3,
                 "class": "form-control",
-                "placeholder": "Describe what is included, cosmetic state, battery health, receipt/warranty, or reason for selling...",
+                "placeholder": _("Describe the item and its condition"),
                 "id": "id_product_description",
             }),
             "general_location": forms.TextInput(attrs={
@@ -406,6 +407,18 @@ class ItemForm(forms.ModelForm):
 
                 self.fields[field_name] = field
 
+    def clean_price(self):
+        price = self.cleaned_data["price"]
+        if price < 0:
+            raise ValidationError(_("Enter a positive price."))
+        return price
+
+    def clean_stock_quantity(self):
+        stock = self.cleaned_data["stock_quantity"]
+        if stock < 1:
+            raise ValidationError(_("Enter at least one unit."))
+        return stock
+
     def clean_sku(self):
         sku = self.cleaned_data.get("sku")
         if not (sku or "").strip():
@@ -424,7 +437,9 @@ class ItemForm(forms.ModelForm):
         if commit:
             item.save()
             for name, value in self.cleaned_data.items():
-                if name.startswith("attr_") and value:
+                if name.startswith("attr_") and not value and name in self.data:
+                    item.attribute_values.filter(attribute_id=int(name[5:])).delete()
+                elif name.startswith("attr_") and value:
                     attr_id = int(name.replace("attr_", ""))
                     ProductAttributeValue.objects.update_or_create(
                         product=item,

@@ -1,45 +1,39 @@
-{% extends 'business/base.html' %}
-
-{% block title %}Sales Orders - U-Connect{% endblock %}
-
+{% extends 'business/seller_base.html' %}
+{% load i18n storefront %}
+{% block title %}{% trans 'Sales orders' %} · U-Connect{% endblock %}
 {% block content %}
-<div class="uc-page">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-        <h1 class="uc-page-title mb-0">Sales orders</h1>
-        <a href="{% url 'customer:my_orders' %}" class="uc-btn" style="width:auto;padding:0.45rem 0.85rem;">My purchases</a>
+<div class="narrow">
+    <div class="row section-heading">
+        <h1>{% trans 'Sales orders' %}</h1>
+        <a href="{% url 'customer:my_orders' %}" class="link">{% trans 'My purchases' %}</a>
     </div>
-
+    <form class="lookup" method="get">
+        <input type="search" name="term" value="{{ term }}" placeholder="{% trans 'Buyer or order number' %}" aria-label="{% trans 'Buyer or order number' %}">
+        {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+        <button class="icon-btn" aria-label="{% trans 'Search' %}">{% icon 'search' %}</button>
+    </form>
+    <nav class="segments" aria-label="{% trans 'Filters' %}">
+        <a href="{% querystring status=None page=None %}" {% if not status %}aria-current="true"{% endif %}>{% trans 'All' %}</a>
+        <a href="{% querystring status='open' page=None %}" {% if status == 'open' %}aria-current="true"{% endif %}>{% trans 'Open' %}</a>
+        <a href="{% querystring status='completed' page=None %}" {% if status == 'completed' %}aria-current="true"{% endif %}>{% trans 'Completed' %}</a>
+        <a href="{% querystring status='cancelled' page=None %}" {% if status == 'cancelled' %}aria-current="true"{% endif %}>{% trans 'Cancelled' %}</a>
+    </nav>
     {% if orders %}
-    <div class="uc-panel" style="overflow-x:auto;">
-        <table class="uc-table">
-            <thead>
-                <tr>
-                    <th>Order</th>
-                    <th>Buyer</th>
-                    <th>Date</th>
-                    <th>Items</th>
-                    <th>Status</th>
-                    <th>Payment</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for order in orders %}
-                <tr>
-                    <td><strong>{{ order.order_number }}</strong></td>
-                    <td>{{ order.buyer.username }}</td>
-                    <td>{{ order.created_at|date:"M d, Y" }}</td>
-                    <td>{{ order.items.count }}</td>
-                    <td><span class="uc-badge-soft">{{ order.get_status_display }}</span></td>
-                    <td><span class="uc-badge-soft">{{ order.get_payment_status_display }}</span></td>
-                    <td><a class="btn-shop" style="padding:0.35rem 0.7rem;" href="{% url 'customer:seller_order_detail' order.id %}">Manage</a></td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+        <section class="panel menu">
+            {% for order in orders %}
+                <a class="order-row" href="{% url 'customer:seller_order_detail' order.id %}">
+                    <div class="row"><strong>{{ order.full_name }}</strong><span class="pill {% if order.status == 'cancelled' %}cancelled{% endif %}">{% trans order.get_status_display %}</span></div>
+                    <small>{{ order.order_number }} · {{ order.created_at|date:"d M Y" }}</small>
+                    <div class="row"><span>{{ order.items.count }} {% trans 'items' %}</span><small>{% trans 'Payment' %} · {% trans order.get_payment_status_display %}</small></div>
+                </a>
+            {% endfor %}
+        </section>
+        {% include 'customer/parts/pager.html' with page=orders %}
     {% else %}
-    <div class="uc-panel text-center py-4 text-muted">No sales orders yet.</div>
+        <div class="empty">{% icon 'receipt' %}
+            {% if term or status %}<h2>{% trans 'No matching orders' %}</h2><a class="link" href="{% url 'customer:seller_orders' %}">{% trans 'Clear all' %}</a>
+            {% else %}<h2>{% trans 'No orders yet' %}</h2>{% endif %}
+        </div>
     {% endif %}
 </div>
 {% endblock %}

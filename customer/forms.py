@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext as _
 
 from .models import Order, OrderItem
 
@@ -44,6 +45,10 @@ class CheckoutForm(forms.Form):
                 continue
             css = field.widget.attrs.get("class", "")
             field.widget.attrs["class"] = f"{css} form-control".strip()
+        self.fields["full_name"].widget.attrs["autocomplete"] = "name"
+        self.fields["phone"].widget.attrs.update({"inputmode": "tel", "autocomplete": "tel"})
+        self.fields["email"].widget.attrs["autocomplete"] = "email"
+        self.fields["address_line"].widget.attrs["autocomplete"] = "street-address"
         self.fields["notes"].widget.attrs["class"] = "form-control"
         self.fields["payment_method"].initial = Order.PAY_COD
         if user is not None:
@@ -60,11 +65,15 @@ class CheckoutForm(forms.Form):
         if fulfillment == Order.FULFILLMENT_PICKUP and not cleaned.get(
             "campus_location"
         ):
-            self.add_error("campus_location", "Enter a campus or meetup location.")
+            self.add_error("campus_location", _("Enter a campus or meetup location."))
         if fulfillment == Order.FULFILLMENT_DELIVERY and not cleaned.get(
             "address_line"
         ):
-            self.add_error("address_line", "Enter a delivery address.")
+            self.add_error("address_line", _("Enter a delivery address."))
+        if fulfillment == Order.FULFILLMENT_PICKUP:
+            cleaned["address_line"] = ""
+        elif fulfillment == Order.FULFILLMENT_DELIVERY:
+            cleaned["campus_location"] = ""
         return cleaned
 
 

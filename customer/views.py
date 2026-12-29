@@ -1,12 +1,12 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Avg, Count, F, OuterRef, Prefetch, Q, Subquery
+from django.db.models import F, OuterRef, Prefetch, Q, Subquery
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils.http import urlencode
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from business.forms import CommentForm
@@ -16,6 +16,7 @@ from business.models import Notification
 from . import cart as cart_utils
 from .forms import CheckoutForm, PaymentReferenceForm, SellerFulfillmentForm
 from .models import Order, OrderItem
+from .saved import saved_ids, set_saved
 from .services import CheckoutError, cancel_order, place_order
 
 
@@ -29,23 +30,6 @@ def _category_ids_for_param(category_id):
         category = get_object_or_404(Category, slug=category_id)
     children_ids = list(category.children.values_list("id", flat=True))
     return category, category.slug, [category.id] + children_ids
-
-
-def _shop_filter_querystring(
-    query=None, category_slug=None, sort_by=None, filter_status=None
-):
-    """Build querystring for shop links (no page). Always includes view=shop."""
-    params = {}
-    if query:
-        params["q"] = query
-    if category_slug:
-        params["category"] = category_slug
-    if filter_status:
-        params["filter"] = filter_status
-    if sort_by and sort_by not in ("", "newest"):
-        params["sort"] = sort_by
-    params["view"] = "shop"
-    return urlencode(params)
 
 
 def _item_search_q(query):
@@ -107,316 +91,104 @@ def search_suggest(request):
 def home(request):
     from datetime import timedelta
 
+    from django.db.models import Case, IntegerField, Value, When
+    from django.db.models.functions import Coalesce
     from django.utils import timezone
 
-    query = (request.GET.get("q") or "").strip() or None
-    category_id = request.GET.get("category")
-    filter_status = request.GET.get("filter")
-    page_number = request.GET.get("page", 1)
-    sort_by = request.GET.get("sort", "newest")
-    reset = request.GET.get("reset")
+    from recommend.models import ItemFeature
+    from recommend.services import get_recommendations
 
-    if reset:
-        if "last_search" in request.session:
-            del request.session["last_search"]
+    if request.GET.get("reset"):
+        request.session.pop("last_search", None)
         return redirect("customer:home")
-
     if request.GET.get("browse"):
         return redirect("customer:home")
 
-    sidebar_categories = list(
-        Category.objects.filter(parent=None)
-        .annotate(
-            item_count=Count(
-                "items",
-                filter=Q(items__status="active"),
-                distinct=True,
-            )
-        )
-        .order_by("name")
-    )
-    total_active = Item.objects.filter(status="active").count()
-
-    is_landing = not any(
-        [
-            query,
-            category_id,
-            filter_status,
-            request.GET.get("sort"),
-            request.GET.get("view") == "shop",
-            request.GET.get("page"),
-        ]
-    )
-
-    if is_landing:
-        from recommend.services import get_recommendations, recommendations_as_items
-
-        recs, personalized = get_recommendations(request, count=10)
-        featured_items = recommendations_as_items(recs)
-        if not featured_items:
-            featured_items = list(
-                Item.objects.filter(status="active", stock_quantity__gt=0)
-                .select_related("category_obj", "company", "seller")
-                .annotate(
-                    avg_rating=Avg("company__reviews__rating"),
-                    review_count=Count("company__reviews", distinct=True),
-                )
-                .order_by("-views", "-created_at")[:10]
-            )
-        if len(featured_items) < 8:
-            existing_ids = [it.id for it in featured_items]
-            extra = list(
-                Item.objects.filter(status="active")
-                .exclude(id__in=existing_ids)
-                .select_related("category_obj", "company", "seller")
-                .annotate(
-                    avg_rating=Avg("company__reviews__rating"),
-                    review_count=Count("company__reviews", distinct=True),
-                )
-                .order_by("-views", "-created_at")[: (10 - len(featured_items))]
-            )
-            featured_items.extend(extra)
-        items_page = list(
-            Item.objects.filter(status="active")
-            .select_related("category_obj", "company", "seller")
-            .annotate(
-                avg_rating=Avg("company__reviews__rating"),
-                review_count=Count("company__reviews", distinct=True),
-            )
-            .order_by("-created_at")[:20]
-        )
-        return render(
-            request,
-            "business/home.html",
-            {
-                "is_landing": True,
-                "categories": sidebar_categories,
-                "sidebar_categories": sidebar_categories,
-                "total_active": total_active,
-                "featured_items": featured_items,
-                "items": items_page,
-                "recs_personalized": personalized,
-                "query": None,
-                "search_query": None,
-                "current_category": None,
-                "filter_status": None,
-                "sort_by": "newest",
-                "current_sort": "newest",
-            },
-        )
-
-    items = Item.objects.filter(status="active").select_related(
-        "category_obj", "company", "seller"
-    ).annotate(
-        avg_rating=Avg("company__reviews__rating"),
-        review_count=Count("company__reviews", distinct=True),
-    )
-    current_category = None
-    current_category_slug = None
-    current_category_name = None
-
+    query = (request.GET.get("q") or "").strip()
+    category, slug, category_ids = _category_ids_for_param(request.GET.get("category"))
+    filter_status = request.GET.get("filter", "")
+    default_sort = "newest" if query or category or filter_status else "recommended"
+    sort_by = request.GET.get("sort") or default_sort
+    items = Item.objects.filter(status="active").select_related("category_obj", "company")
     if query:
         request.session["last_search"] = query
         items = items.filter(_item_search_q(query))
-        try:
+        if not request.GET.get("page"):
             from recommend.events import log_event_from_request
             from recommend.models import InteractionEvent
 
             log_event_from_request(
-                request,
-                InteractionEvent.SEARCH,
-                metadata={"query": query[:200]},
+                request, InteractionEvent.SEARCH, metadata={"query": query[:200]}
             )
-        except Exception:
-            pass
-
-    if category_id:
-        category, current_category_slug, cat_ids = _category_ids_for_param(category_id)
-        current_category = category
-        current_category_name = category.name
-        items = items.filter(category_obj_id__in=cat_ids)
-
+    if category_ids:
+        items = items.filter(category_obj_id__in=category_ids)
     if filter_status == "new":
-        # Prefer truly new items; if none this week, fall back to recent weeks,
-        # then all active items — empty state only when the catalog is empty.
-        week_ago = timezone.now() - timedelta(days=7)
-        month_ago = timezone.now() - timedelta(days=30)
-        new_qs = items.filter(created_at__gte=week_ago)
-        if new_qs.exists():
-            items = new_qs
-        else:
-            recent_qs = items.filter(created_at__gte=month_ago)
-            if recent_qs.exists():
-                items = recent_qs
-            # else keep full `items` queryset (previous / all active)
-    elif filter_status == "bestseller":
-        from django.db.models import Value
-        from django.db.models.functions import Coalesce
-
-        from recommend.models import ItemFeature
-
-        items = items.annotate(
-            _purchase_count=Coalesce(
-                Subquery(
-                    ItemFeature.objects.filter(item_id=OuterRef("pk")).values(
-                        "purchase_count"
-                    )[:1]
-                ),
-                Value(0),
-            )
-        ).order_by("-_purchase_count", "-views", "-created_at")
+        items = items.filter(created_at__gte=timezone.now() - timedelta(days=7))
     elif filter_status == "discount":
-        items = items.filter(compare_at_price__isnull=False).exclude(
-            compare_at_price__lte=0
-        )
+        items = items.filter(compare_at_price__gt=F("price"))
+    elif filter_status == "bestseller" and not request.GET.get("sort"):
+        sort_by = "popular"
 
-    if filter_status == "bestseller" and sort_by == "newest":
-        pass
-    elif sort_by in ("popular", "bestseller"):
-        from django.db.models import Value
-        from django.db.models.functions import Coalesce
-
-        from recommend.models import ItemFeature
-
+    if sort_by in ("popular", "bestseller"):
+        purchases = ItemFeature.objects.filter(item_id=OuterRef("pk")).values("purchase_count")[:1]
         items = items.annotate(
-            _purchase_count=Coalesce(
-                Subquery(
-                    ItemFeature.objects.filter(item_id=OuterRef("pk")).values(
-                        "purchase_count"
-                    )[:1]
-                ),
-                Value(0),
-            )
-        ).order_by("-_purchase_count", "-views", "-created_at")
+            purchases=Coalesce(Subquery(purchases), Value(0))
+        ).order_by("-purchases", "-views", "-pk")
     elif sort_by == "recommended":
-        from recommend.services import get_recommendations, recommendations_as_items
-
-        recs, personalized = get_recommendations(request, count=120)
-        rec_items = recommendations_as_items(recs)
-        rec_ids = [i.id for i in rec_items]
-        if rec_ids:
-            # Preserve recommendation order via Case/When
-            from django.db.models import Case, IntegerField, When
-
-            preserved = Case(
-                *[When(pk=pk, then=pos) for pos, pk in enumerate(rec_ids)],
-                output_field=IntegerField(),
-            )
-            items = items.filter(pk__in=rec_ids).order_by(preserved)
-        request._recs_personalized = personalized
-    elif sort_by == "price_asc":
-        items = items.order_by("price")
-    elif sort_by == "price_desc":
-        items = items.order_by("-price")
-    elif sort_by == "oldest":
-        items = items.order_by("created_at")
+        # Put ranked picks first without limiting the rest of the catalogue.
+        recs, _ = get_recommendations(request, count=50)
+        rank = Case(
+            *[When(pk=rec["item_id"], then=pos) for pos, rec in enumerate(recs)],
+            default=len(recs),
+            output_field=IntegerField(),
+        )
+        items = items.order_by(rank, "-created_at", "-pk")
     elif sort_by == "brand_asc":
-        items = items.annotate(
-            brand_name=Subquery(
-                ProductAttributeValue.objects.filter(
-                    product=OuterRef("pk"),
-                    attribute__name__in=[
-                        "Brand",
-                        "Make",
-                        "Provider",
-                        "Publisher",
-                        "Company",
-                    ],
-                ).values("value")[:1]
-            )
-        ).order_by("brand_name")
+        brand = ProductAttributeValue.objects.filter(
+            product=OuterRef("pk"),
+            attribute__name__in=["Brand", "Make", "Provider", "Publisher", "Company"],
+        ).values("value")[:1]
+        items = items.annotate(brand_name=Subquery(brand)).order_by("brand_name", "-pk")
     else:
-        if filter_status != "bestseller":
-            # Default "Recommended" shop tab (no sort / newest label): personalize when
-            # user is browsing the default Recommended feed without category filters.
-            if (
-                not category_id
-                and not filter_status
-                and sort_by == "newest"
-                and not query
-            ):
-                from recommend.services import get_recommendations, recommendations_as_items
-                from django.db.models import Case, IntegerField, When
+        order = {"price_asc": "price", "price_desc": "-price", "oldest": "created_at"}
+        items = items.order_by(order.get(sort_by, "-created_at"), "-pk")
 
-                recs, personalized = get_recommendations(request, count=120)
-                rec_items = recommendations_as_items(recs)
-                rec_ids = [i.id for i in rec_items]
-                if rec_ids:
-                    # Merge: recommended first, then remaining by created_at
-                    rest = list(
-                        items.exclude(pk__in=rec_ids)
-                        .order_by("-created_at")
-                        .values_list("id", flat=True)[:200]
-                    )
-                    ordered_ids = rec_ids + rest
-                    preserved = Case(
-                        *[When(pk=pk, then=pos) for pos, pk in enumerate(ordered_ids)],
-                        output_field=IntegerField(),
-                        default=len(ordered_ids),
-                    )
-                    items = items.filter(pk__in=ordered_ids).order_by(preserved)
-                    request._recs_personalized = personalized
-                else:
-                    items = items.order_by("-created_at")
-            else:
-                items = items.order_by("-created_at")
-
-    from recommend.services import get_recommendations, recommendations_as_items
-
-    feat_recs, feat_personalized = get_recommendations(request, count=10)
-    featured_items = recommendations_as_items(feat_recs)
-    if not featured_items:
-        featured_items = list(
-            Item.objects.filter(status="active")
-            .select_related("category_obj", "company", "seller")
-            .annotate(
-                avg_rating=Avg("company__reviews__rating"),
-                review_count=Count("company__reviews", distinct=True),
-            )
-            .order_by("-views", "-created_at")[:10]
-        )
-
-    paginator = Paginator(items, 12)
-    items_page = paginator.get_page(page_number)
-
+    page = Paginator(items, 20).get_page(request.GET.get("page"))
+    context = {
+        "items": page,
+        "saved_ids": saved_ids(request),
+        "query": query,
+        "current_category": slug,
+        "current_category_name": category.name if category else "",
+        "sort_by": sort_by,
+        "filter_status": filter_status,
+    }
     if request.headers.get("x-requested-with") == "XMLHttpRequest":
-        html = render_to_string(
-            "business/partials/items_list.html",
-            {"items": items_page},
-            request=request,
-        )
-        return JsonResponse({"html": html, "has_next": items_page.has_next()})
+        html = render_to_string("business/partials/items_list.html", context, request=request)
+        return JsonResponse({"html": html, "has_next": page.has_next()})
 
-    filter_querystring = _shop_filter_querystring(
-        query=query,
-        category_slug=current_category_slug,
-        sort_by=sort_by,
-        filter_status=filter_status,
-    )
+    context["categories"] = Category.objects.filter(parent=None).filter(
+        Q(items__status="active") | Q(children__items__status="active")
+    ).distinct().order_by("name")
+    return render(request, "business/home.html", context)
 
-    return render(
-        request,
-        "business/home.html",
-        {
-            "is_landing": False,
-            "items": items_page,
-            "featured_items": featured_items,
-            "query": query,
-            "search_query": query,
-            "current_category": current_category_slug,
-            "current_category_name": current_category_name,
-            "sort_by": sort_by,
-            "current_sort": sort_by,
-            "filter_status": filter_status,
-            "filter_querystring": filter_querystring,
-            "result_count": paginator.count,
-            "categories": sidebar_categories,
-            "sidebar_categories": sidebar_categories,
-            "total_active": total_active,
-            "recs_personalized": getattr(request, "_recs_personalized", False)
-            or feat_personalized,
-        },
-    )
+
+def saved_items(request):
+    ids = saved_ids(request)
+    items = Item.objects.filter(id__in=ids).select_related("category_obj").order_by("-created_at")
+    return render(request, "customer/saved.html", {"items": items, "saved_ids": ids})
+
+
+@require_POST
+def save_item(request, item_id):
+    item = get_object_or_404(Item, pk=item_id)
+    saved = request.POST.get("saved") == "1"
+    if saved and item.status != "active":
+        return JsonResponse({"error": _("Item unavailable")}, status=400)
+    set_saved(request, item, saved)
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        return JsonResponse({"saved": saved})
+    return redirect("customer:saved")
 
 
 def about(request):
@@ -510,7 +282,7 @@ def item_detail(request, item_id):
         )
         related_items.extend(filler)
 
-    comments = item.comments.all().order_by("-created_at")
+    comments = item.comments.select_related("user").order_by("-created_at")
     if request.method == "POST" and request.user.is_authenticated:
         comment_form = CommentForm(request.POST)
         if comment_form.is_valid():
@@ -522,17 +294,10 @@ def item_detail(request, item_id):
     else:
         comment_form = CommentForm()
 
-    min_qty = max(1, item.minimum_order_quantity or 1)
-    if (item.stock_quantity or 0) > 0:
-        qty_choices = list(range(min_qty, min(item.stock_quantity, 5) + 1))
-    else:
-        qty_choices = [min_qty]
-
     avg_rating = None
     review_count = 0
     rating_bars = []
 
-    from django.db.models import Avg, Count
     from chat.models import DealRating
     from company.models import Review
 
@@ -566,7 +331,6 @@ def item_detail(request, item_id):
     from business.contacts import contact_bundle
 
     contact = contact_bundle(request, item)
-    categories = list(Category.objects.filter(parent=None).order_by("name"))
 
     discount_pct = 0
     if item.compare_at_price and item.compare_at_price > item.price:
@@ -580,21 +344,21 @@ def item_detail(request, item_id):
         "business/item_detail.html",
         {
             "item": item,
-            "categories": categories,
+            "saved_ids": saved_ids(request),
             "discount_pct": discount_pct,
             "gallery_images": gallery_images,
             "gallery_video": gallery_video,
             "related_items": related_items,
             "comments": comments,
             "comment_form": comment_form,
-            "qty_choices": qty_choices,
+            "minimum": max(1, item.minimum_order_quantity),
             "price_label": f"Tsh {item.price:,.0f}",
             "compare_label": (
                 f"Tsh {item.compare_at_price:,.0f}"
                 if item.compare_at_price and item.compare_at_price > item.price
                 else None
             ),
-            "item_attrs": list(item.attribute_values.select_related("attribute").all()),
+            "item_attrs": item.attribute_values.all(),
             "avg_rating": avg_rating,
             "review_count": review_count,
             "rating_bars": rating_bars,
@@ -705,14 +469,14 @@ def update_cart(request, item_id):
 @require_POST
 def remove_from_cart(request, item_id):
     cart_utils.remove_item(request.session, item_id)
-    messages.info(request, "Item removed from cart.")
+    messages.info(request, _("Item removed from cart."))
     return redirect("customer:view_cart")
 
 
 @require_POST
 def clear_cart(request):
     cart_utils.clear_cart(request.session)
-    messages.info(request, "Cart cleared.")
+    messages.info(request, _("Cart cleared."))
     return redirect("customer:view_cart")
 
 
@@ -749,7 +513,6 @@ def checkout(request):
             except CheckoutError as exc:
                 messages.error(request, str(exc))
                 return redirect("customer:view_cart")
-            messages.success(request, f"Order {order.order_number} placed.")
             return redirect("customer:order_success", order_id=order.pk)
     else:
         form = CheckoutForm(user=request.user)
@@ -757,6 +520,7 @@ def checkout(request):
     from .services import shipping_fee
 
     preview_shipping = shipping_fee(Order.FULFILLMENT_PICKUP, subtotal)
+    delivery_fee = shipping_fee(Order.FULFILLMENT_DELIVERY, subtotal)
     return render(
         request,
         "customer/checkout.html",
@@ -764,7 +528,10 @@ def checkout(request):
             "form": form,
             "cart_lines": lines,
             "subtotal_tan": subtotal,
-            "shipping_preview_tan": preview_shipping,
+            "pickup_fee": preview_shipping,
+            "delivery_fee": delivery_fee,
+            "pickup_total": subtotal + preview_shipping,
+            "delivery_total": subtotal + delivery_fee,
             "cart_total_fiat": fiat_total,
         },
     )
@@ -788,6 +555,21 @@ def my_orders(request):
     return render(request, "customer/order_list.html", {"orders": orders})
 
 
+def _order_steps(order):
+    if order.status == Order.STATUS_CANCELLED:
+        return []
+    pickup = order.fulfillment_method == Order.FULFILLMENT_PICKUP
+    steps = [
+        (Order.STATUS_PENDING, _("Placed")),
+        (Order.STATUS_CONFIRMED, _("Confirmed")),
+        (Order.STATUS_READY if pickup else Order.STATUS_SHIPPED, _("Ready") if pickup else _("Shipped")),
+        (Order.STATUS_COMPLETED, _("Completed")),
+    ]
+    current = {status: index for index, (status, _) in enumerate(steps)}
+    position = current.get(order.status, 1)  # Processing follows confirmation.
+    return [(label, index <= position) for index, (_, label) in enumerate(steps)]
+
+
 @login_required
 def order_detail(request, order_id):
     order = get_object_or_404(
@@ -801,7 +583,7 @@ def order_detail(request, order_id):
     return render(
         request,
         "customer/order_detail.html",
-        {"order": order, "ref_form": ref_form, "is_buyer": True},
+        {"order": order, "ref_form": ref_form, "steps": _order_steps(order)},
     )
 
 
@@ -865,22 +647,23 @@ def order_invoice(request, order_id):
 
 @login_required
 def seller_orders(request):
-    items_qs = OrderItem.objects.filter(seller=request.user).select_related(
-        "order", "item"
-    )
-    order_ids = items_qs.values_list("order_id", flat=True).distinct()
-    orders = (
-        Order.objects.filter(pk__in=order_ids)
-        .prefetch_related(
-            Prefetch("items", queryset=OrderItem.objects.filter(seller=request.user))
-        )
-        .order_by("-created_at")
-    )
-    return render(
-        request,
-        "customer/seller_orders.html",
-        {"orders": orders},
-    )
+    lines = OrderItem.objects.filter(seller=request.user)
+    orders = Order.objects.filter(items__seller=request.user).distinct().prefetch_related(
+        Prefetch("items", queryset=lines)
+    ).order_by("-created_at", "-pk")
+    term = request.GET.get("term", "").strip()
+    status = request.GET.get("status", "")
+    if term:
+        orders = orders.filter(Q(order_number__icontains=term) | Q(full_name__icontains=term))
+    if status == "open":
+        orders = orders.exclude(status__in=(Order.STATUS_COMPLETED, Order.STATUS_CANCELLED))
+    elif status in (Order.STATUS_COMPLETED, Order.STATUS_CANCELLED):
+        orders = orders.filter(status=status)
+    return render(request, "customer/seller_orders.html", {
+        "orders": Paginator(orders, 20).get_page(request.GET.get("page")),
+        "term": term,
+        "status": status,
+    })
 
 
 @login_required
@@ -891,9 +674,12 @@ def seller_order_detail(request, order_id):
         messages.error(request, "You are not a seller on this order.")
         return redirect("customer:seller_orders")
 
+    single_seller = not order.items.exclude(seller=request.user).exists()
     if request.method == "POST":
+        if order.status == Order.STATUS_CANCELLED:
+            return redirect("customer:seller_order_detail", order_id=order.pk)
         action = request.POST.get("action")
-        if action == "mark_paid":
+        if action == "mark_paid" and (single_seller or request.user.is_staff):
             if order.payment_status != Order.PAY_PAID:
                 order.mark_paid(
                     reference=request.POST.get("payment_reference")
@@ -908,11 +694,15 @@ def seller_order_detail(request, order_id):
                 messages.success(request, "Payment marked as paid.")
             return redirect("customer:seller_order_detail", order_id=order.pk)
 
-        if action == "update_status":
+        if action == "update_status" and (single_seller or request.user.is_staff):
             new_status = request.POST.get("status")
             allowed = {c[0] for c in Order.STATUS_CHOICES}
             if new_status in allowed and new_status != Order.STATUS_CANCELLED:
                 order.status = new_status
+                if new_status in dict(OrderItem.FULFILLMENT_CHOICES):
+                    order.items.exclude(fulfillment_status=OrderItem.FULFILLMENT_CANCELLED).update(
+                        fulfillment_status=new_status
+                    )
                 order.save(update_fields=["status", "updated_at"])
                 Notification.objects.create(
                     recipient=order.buyer,
@@ -962,7 +752,9 @@ def seller_order_detail(request, order_id):
         {
             "order": order,
             "my_items": my_items,
-            "status_choices": Order.STATUS_CHOICES,
+            "seller_total": sum(line.line_total_tan for line in my_items),
+            "single_seller": single_seller or request.user.is_staff,
+            "status_choices": [(key, label) for key, label in Order.STATUS_CHOICES if key != Order.STATUS_CANCELLED],
             "fulfillment_choices": OrderItem.FULFILLMENT_CHOICES,
         },
     )

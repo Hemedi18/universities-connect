@@ -1,0 +1,18 @@
+{% extends "customer/base.html" %}
+{% load storefront static i18n %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/seller.css' %}">
+    {% block seller_head %}{% endblock %}
+{% endblock %}
+{% block navigation %}
+<nav class="primary seller-nav" aria-label="{% trans 'Seller tools' %}">
+    <a href="{% if user.company_profile %}{% url 'company:dashboard' %}{% else %}{% url 'business:personal_dashboard' %}{% endif %}" {% if route == 'company_dashboard' or route == 'dashboard' or route == 'personal_dashboard' or route == 'seller_reports' %}aria-current="page"{% endif %}>{% icon 'store' %}{% trans 'Overview' %}</a>
+    <a href="{% url 'business:manage_items' %}" {% if route == 'manage_items' or route == 'edit_item' %}aria-current="page"{% endif %}>{% icon 'box' %}{% trans 'Products' %}</a>
+    <a href="{% url 'business:post_item' %}" {% if route == 'post_item' %}aria-current="page"{% endif %}><span class="sell-plus">+</span>{% trans 'Sell' %}</a>
+    <a href="{% url 'customer:seller_orders' %}" {% if route == 'seller_orders' or route == 'seller_order_detail' %}aria-current="page"{% endif %}>{% icon 'receipt' %}{% trans 'Orders' %}</a>
+    <a href="{% url 'users:home' %}">{% icon 'user' %}{% trans 'Account' %}</a>
+</nav>
+{% endblock %}
+{% block extra_tools %}
+<a href="{% url 'chat:inbox' %}" class="icon-btn" aria-label="{% trans 'Messages' %}">{% icon 'chat' %}{% if unread_messages_count %}<b>{{ unread_messages_count }}</b>{% endif %}</a>
+{% endblock %}

@@ -25,8 +25,9 @@ urlpatterns = [
     path(
         "company/edit/", company_views.edit_company_profile, name="edit_company_profile"
     ),
-    path("company/dashboard/", views.company_dashboard, name="company_dashboard"),
+    path("company/dashboard/", company_views.company_dashboard, name="company_dashboard"),
     path("sell/", views.post_item, name="post_item"),
+    path("reports/", views.seller_reports, name="seller_reports"),
     path("manage/", views.manage_items, name="manage_items"),
     path("edit/<int:item_id>/", views.edit_item, name="edit_item"),
     path("media/<int:media_id>/delete/", views.delete_item_media, name="delete_item_media"),

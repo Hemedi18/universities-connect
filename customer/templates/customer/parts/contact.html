@@ -1,0 +1,8 @@
+{% load storefront i18n %}
+<div class="contacts">
+    <a class="btn" href="{{ chat_url }}">{% icon 'chat' %}{% trans 'Send inquiry' %}</a>
+    {% if tel_url %}
+    <a class="btn" href="{{ tel_url }}" aria-label="{% trans 'Call' %} {{ contact_phone }}">{% icon 'phone' %}</a>
+    <a class="btn" href="{{ whatsapp_url }}" rel="noopener" target="_blank">WhatsApp</a>
+    {% endif %}
+</div>

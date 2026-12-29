@@ -1,0 +1,47 @@
+{% load i18n storefront %}
+<aside class="chat-sidebar" aria-label="{% trans 'Messages' %}">
+    <div class="chat-sidebar-head">
+        <h1>{% trans 'Messages' %}</h1>
+        <a href="{% url 'guest_chat' %}" class="link">{% icon 'help' %}{% trans 'Support' %}</a>
+    </div>
+
+    {% if chats %}
+    <div class="chat-filter">
+        {% icon 'search' %}
+        <input type="search" id="chatFilter" placeholder="{% trans 'Search chats...' %}" aria-label="{% trans 'Search chats' %}" autocomplete="off">
+    </div>
+
+    <div class="chat-threads">
+        {% for c in chats %}
+        <a href="{% url 'chat:chat_room' c.conversation.id %}" class="chat-thread{% if conversation and c.conversation.id == conversation.id %} is-active{% endif %}">
+            <div class="avatar">
+                {% if c.other_user.profile.profile_picture and 'default_profile.jpg' not in c.other_user.profile.profile_picture.name %}
+                <img src="{{ c.other_user.profile.profile_picture.url }}" alt="{{ c.other_user.username }}">
+                {% else %}
+                {{ c.other_user.username|first|upper }}
+                {% endif %}
+            </div>
+            <div class="chat-thread-body">
+                <div class="chat-thread-top">
+                    <span class="chat-thread-name">{{ c.other_user.get_full_name|default:c.other_user.username }}</span>
+                    {% if c.last_message %}
+                    <span class="chat-thread-time">{{ c.last_message.timestamp|date:"H:i" }}</span>
+                    {% endif %}
+                </div>
+                <div class="chat-thread-sub">
+                    <p class="chat-thread-preview">
+                        {% if c.last_message %}
+                            {% if c.last_message.sender == user %}{% trans 'You' %}: {% endif %}{% if c.last_message.content %}{{ c.last_message.content|truncatechars:42 }}{% elif c.last_message.image %}{% trans 'Photo' %}{% elif c.last_message.item %}{{ c.last_message.item.title|truncatechars:36 }}{% endif %}
+                        {% else %}
+                            {% trans 'No messages yet' %}
+                        {% endif %}
+                    </p>
+                    {% if c.unread_count %}<span class="chat-unread">{{ c.unread_count }}</span>{% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+        <div class="chat-filter-empty" id="chatFilterEmpty" hidden>{% trans 'No matching conversations' %}</div>
+    </div>
+    {% endif %}
+</aside>

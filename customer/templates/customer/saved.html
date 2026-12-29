@@ -1,0 +1,12 @@
+{% extends 'customer/base.html' %}
+{% load i18n storefront %}
+{% block title %}{% trans 'Saved' %} · U-Connect{% endblock %}
+{% block content %}
+<div class="row section-heading"><h1>{% trans 'Saved items' %}</h1></div>
+<section class="products" {% if not items %}hidden{% endif %}>{% include "business/partials/items_list.html" %}</section>
+<div class="empty" {% if items %}hidden{% endif %}>
+    {% icon 'heart' %}<h2>{% trans 'No saved items yet' %}</h2>
+    <p>{% trans 'Tap the heart on a product to find it here.' %}</p>
+    <a href="{% url 'customer:home' %}" class="btn primary-btn">{% trans 'Explore Products' %}</a>
+</div>
+{% endblock %}

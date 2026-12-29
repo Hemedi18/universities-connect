@@ -1,31 +1,26 @@
-{% extends "business/base.html" %}
-
-{% block title %}Notifications | U-Connect{% endblock %}
-
+{% extends 'customer/base.html' %}
+{% load i18n storefront %}
+{% block title %}{% trans 'Notifications' %} · U-Connect{% endblock %}
 {% block content %}
-<div class="uc-page" style="max-width:760px;">
-    <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
-        <h1 class="uc-page-title mb-0">Notifications</h1>
-        {% if unread_notifications_count > 0 %}
-        <a href="{% url 'business:mark_all_notifications_read' %}" class="uc-btn" style="width:auto;padding:0.4rem 0.8rem;">Mark all as read</a>
-        {% endif %}
+<div class="narrow">
+    <div class="row section-heading">
+        <h1>{% trans 'Notifications' %}</h1>
+        {% if unread_notifications_count %}<a class="link" href="{% url 'business:mark_all_notifications_read' %}">{% trans 'Mark all as read' %}</a>{% endif %}
     </div>
-
-    <div class="uc-panel p-0">
-        {% for notification in notifications %}
-        <a href="{% url 'business:mark_notification_read' notification.id %}" class="d-block px-3 py-3 border-bottom text-decoration-none {% if not notification.is_read %}fw-bold{% endif %}" style="color:inherit;">
-            <div class="d-flex justify-content-between gap-2">
-                <span>{{ notification.message }}</span>
-                <small class="text-muted text-nowrap">{{ notification.created_at|timesince }} ago</small>
-            </div>
-            {% if not notification.is_read %}<small class="text-primary">New</small>{% endif %}
-        </a>
-        {% empty %}
-        <div class="text-center py-5 text-muted">
-            <i class="bi bi-bell-slash" style="font-size:2rem;"></i>
-            <p class="mt-2 mb-0">No notifications yet.</p>
+    {% if notifications %}
+        <div class="panel menu">
+            {% for notification in notifications %}
+            <a class="row" href="{% url 'business:mark_notification_read' notification.id %}">
+                <div class="grow">
+                    {% if notification.is_read %}{{ notification.message }}{% else %}<strong>{{ notification.message }}</strong>{% endif %}
+                    <p class="muted">{{ notification.created_at|date:"d M Y, H:i" }}</p>
+                </div>
+                {% if not notification.is_read %}<span class="pill">{% trans 'New' %}</span>{% endif %}
+            </a>
+            {% endfor %}
         </div>
-        {% endfor %}
-    </div>
+    {% else %}
+        <div class="empty">{% icon 'bell' %}<h2>{% trans 'No notifications yet' %}</h2></div>
+    {% endif %}
 </div>
 {% endblock %}

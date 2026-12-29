@@ -1,0 +1,105 @@
+{% extends 'business/seller_base.html' %}
+{% load storefront i18n money_tags l10n %}
+{% block title %}{% trans 'Seller tools' %} · U-Connect{% endblock %}
+{% block content %}
+<div class="row section-heading">
+    <div class="grow"><small>{% trans 'Seller tools' %}</small>
+        <h1>{% if company %}{{ company.name }}{% else %}{{ user.get_full_name|default:user.username }}{% endif %}</h1>
+    </div>
+    <a class="btn primary-btn" href="{% url 'business:post_item' %}">+ {% trans 'Add product' %}</a>
+</div>
+<div class="split dashboard">
+    <div class="stack">
+        <section class="panel menu sales">
+            <a href="{% url 'customer:seller_orders' %}" class="row">
+                {% icon 'receipt' %}<h2 class="grow">{% trans 'Open orders' %} · {{ open_count }}</h2>{% icon 'next' %}
+            </a>
+            {% for order in open_orders %}
+                <a href="{% url 'customer:seller_order_detail' order.pk %}" class="row">
+                    <div class="grow"><strong>{{ order.full_name }}</strong><p class="muted">{{ order.order_number }} · {{ order.created_at|date:'d M' }}</p></div>
+                    <span class="pill">{% trans order.get_status_display %}</span>
+                </a>
+            {% empty %}
+                <a href="{% url 'customer:seller_orders' %}" class="row">{% trans 'View sales history' %}{% icon 'arrow' %}</a>
+            {% endfor %}
+        </section>
+        {% if low_stock %}
+        <section class="panel menu">
+            <a class="row" href="{% url 'business:manage_items' %}?status=low"><h2>{% trans 'Low stock' %}</h2>{% icon 'next' %}</a>
+            {% for item in low_stock %}
+                <a class="row" href="{% url 'business:edit_item' item.pk %}">
+                    {% include 'business/partials/seller_thumb.html' %}
+                    <strong class="grow">{{ item.title }}</strong>
+                    <span class="pill stock-alert">{{ item.stock_quantity }} {% trans 'left' %}</span>
+                </a>
+            {% endfor %}
+        </section>
+        {% endif %}
+        <section class="panel menu">
+            <a class="row" href="{% url 'business:manage_items' %}"><h2>{% trans 'Most viewed' %}</h2>{% icon 'next' %}</a>
+            {% for item in top %}
+                <a class="row" href="{% url 'business:edit_item' item.pk %}">
+                    {% include 'business/partials/seller_thumb.html' %}
+                    <div class="grow"><strong>{{ item.title }}</strong><p class="muted">{{ item.price|tsh }}</p></div>
+                    <small>{{ item.views }} {% trans 'views' %}</small>
+                </a>
+            {% empty %}
+                <a class="row" href="{% url 'business:post_item' %}">{% trans 'Add your first product' %}{% icon 'arrow' %}</a>
+            {% endfor %}
+        </section>
+    </div>
+    <div class="stack">
+        <section class="panel stack">
+            <div class="row"><h2>{% trans 'Products' %} · {{ totals.count }}</h2><a class="link" href="{% url 'business:manage_items' %}">{% trans 'Manage' %}</a></div>
+            {% if company %}
+            <details {% if dates.errors or request.GET.start_date or request.GET.end_date %}open{% endif %}>
+                <summary>{% trans 'Filter by listing date' %}</summary>
+                <form method="get" class="stack">
+                    {{ dates.non_field_errors }}
+                    <label>{% trans 'From' %}{{ dates.start_date }}{{ dates.start_date.errors }}</label>
+                    <label>{% trans 'To' %}{{ dates.end_date }}{{ dates.end_date.errors }}</label>
+                    <div class="actions"><a class="btn" href="{% url 'company:dashboard' %}">{% trans 'Reset' %}</a><button class="btn primary-btn">{% trans 'Apply' %}</button></div>
+                </form>
+            </details>
+            {% endif %}
+            <div class="stats">
+                <div><strong>{{ totals.active }}</strong>{% trans 'Active' %}</div>
+                <div><strong>{{ totals.sold }}</strong>{% trans 'Sold' %}</div>
+                <div><strong>{{ totals.views }}</strong>{% trans 'Views' %}</div>
+            </div>
+            {% if categories %}
+            <details>
+                <summary>{% trans 'Views by category' %}</summary>
+                {% for cat in categories %}
+                <div class="metric"><div class="row">{{ cat.category_obj__name|default:"—" }}<strong>{{ cat.views }}</strong></div>
+                    <progress max="{{ totals.views|default:1|unlocalize }}" value="{{ cat.views|unlocalize }}"></progress>
+                </div>
+                {% endfor %}
+            </details>
+            {% endif %}
+        </section>
+        <div class="panel menu">
+            <a class="row" href="{% url 'business:seller_reports' %}">{% icon 'grid' %}<span class="grow">{% trans 'Analytics and storage' %}</span>{% icon 'next' %}</a>
+            {% if company %}
+                <a class="row" href="{% url 'company:profile' company.pk %}">{% icon 'store' %}<span class="grow">{% trans 'View shop' %}</span>{% icon 'next' %}</a>
+                <a class="row" href="{% url 'company:edit_profile' %}">{% icon 'case' %}<span class="grow">{% trans 'Edit company' %}</span>{% icon 'next' %}</a>
+            {% else %}
+                <a class="row" href="{% url 'users:edit_profile' %}">{% icon 'user' %}<span class="grow">{% trans 'Edit profile' %}</span>{% icon 'next' %}</a>
+                <a class="row" href="{% url 'company:register' %}">{% icon 'case' %}<span class="grow">{% trans 'Register company' %}</span>{% icon 'next' %}</a>
+            {% endif %}
+        </div>
+        {% if company %}
+        <details class="panel">
+            <summary>{% trans 'Ratings' %} ({{ review_count }}) {% if rating %} · ★ {{ rating|floatformat:1 }}{% endif %}</summary>
+            <div class="stack">{% for review in reviews %}<div><strong>{{ review.user.username }}</strong> · ★ {{ review.rating }}<p>{{ review.comment }}</p></div>{% endfor %}</div>
+        </details>
+        {% endif %}
+        {% if comments %}
+        <details class="panel">
+            <summary>{% trans 'Questions' %} ({{ comments|length }})</summary>
+            <div class="stack">{% for comment in comments %}<a href="{% url 'customer:item_detail' comment.item_id %}#questions"><strong>{{ comment.item.title }}</strong><p>{{ comment.user.username }} · {{ comment.content }}</p></a>{% endfor %}</div>
+        </details>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

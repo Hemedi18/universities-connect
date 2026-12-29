@@ -1834,3 +1834,813 @@ msgstr "هل لديك استفسارات؟"
 #: users/templates/users/register.html:315
 msgid "Already have an account?"
 msgstr "هل لديك حساب بالفعل؟"
+
+msgid "6-digit code"
+msgstr "رمز من 6 أرقام"
+
+msgid "Add to Cart"
+msgstr "أضف إلى السلة"
+
+msgid "Added to cart"
+msgstr "تمت الإضافة إلى السلة"
+
+msgid "All"
+msgstr "الكل"
+
+msgid "All categories"
+msgstr "كل الفئات"
+
+msgid "All products"
+msgstr "كل المنتجات"
+
+msgid "Appearance"
+msgstr "المظهر"
+
+msgid "Ask a question"
+msgstr "اطرح سؤالاً"
+
+msgid "Brand"
+msgstr "العلامة التجارية"
+
+msgid "Buy now"
+msgstr "اشتر الآن"
+
+msgid "Campus or meeting point"
+msgstr "الحرم الجامعي أو مكان اللقاء"
+
+msgid "Cancel order"
+msgstr "إلغاء الطلب"
+
+msgid "Cancel this order?"
+msgstr "هل تريد إلغاء هذا الطلب؟"
+
+msgid "Categories"
+msgstr "الفئات"
+
+msgid "Change email"
+msgstr "تغيير البريد الإلكتروني"
+
+msgid "Check the item before paying. Never send money in advance."
+msgstr "افحص المنتج قبل الدفع. لا ترسل المال مقدماً."
+
+msgid "Checkout"
+msgstr "إتمام الشراء"
+
+msgid "Clear all"
+msgstr "مسح الكل"
+
+msgid "Company dashboard"
+msgstr "لوحة الشركة"
+
+msgid "Confirm password"
+msgstr "تأكيد كلمة المرور"
+
+msgid "Contact details"
+msgstr "معلومات الاتصال"
+
+msgid "Contact seller"
+msgstr "تواصل مع البائع"
+
+msgid "Continue shopping"
+msgstr "متابعة التسوق"
+
+msgid "Create account"
+msgstr "إنشاء حساب"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Decrease"
+msgstr "تقليل"
+
+msgid "Delivery"
+msgstr "توصيل"
+
+msgid "Delivery address"
+msgstr "عنوان التوصيل"
+
+msgid "Edit cart"
+msgstr "تعديل السلة"
+
+msgid "Edit profile"
+msgstr "تعديل الملف الشخصي"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Email and notes (optional)"
+msgstr "البريد الإلكتروني والملاحظات (اختياري)"
+
+msgid "Emerald"
+msgstr "زمردي"
+
+msgid "Explore Products"
+msgstr "تصفح المنتجات"
+
+msgid "Filters"
+msgstr "عوامل التصفية"
+
+msgid "For you"
+msgstr "لك"
+
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+msgid "Gold"
+msgstr "ذهبي"
+
+msgid "Hide"
+msgstr "إخفاء"
+
+msgid "Highest price"
+msgstr "الأعلى سعراً"
+
+msgid "How will you get your order?"
+msgstr "كيف تريد استلام طلبك؟"
+
+msgid "Increase"
+msgstr "زيادة"
+
+msgid "Invoice"
+msgstr "الفاتورة"
+
+msgid "Item unavailable"
+msgstr "المنتج غير متاح"
+
+msgid "Items"
+msgstr "المنتجات"
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Lowest price"
+msgstr "الأقل سعراً"
+
+msgid "Mark all as read"
+msgstr "تحديد الكل كمقروء"
+
+msgid "Marketplace"
+msgstr "السوق"
+
+msgid "Messages"
+msgstr "الرسائل"
+
+msgid "Minimum"
+msgstr "الحد الأدنى"
+
+msgid "More details"
+msgstr "تفاصيل إضافية"
+
+msgid "My orders"
+msgstr "طلباتي"
+
+msgid "Newest"
+msgstr "الأحدث"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "No messages yet"
+msgstr "لا توجد رسائل بعد"
+
+msgid "No notifications yet"
+msgstr "لا توجد إشعارات بعد"
+
+msgid "No orders yet"
+msgstr "لا توجد طلبات بعد"
+
+msgid "No products found"
+msgstr "لم يتم العثور على منتجات"
+
+msgid "No saved items yet"
+msgstr "لم تحفظ أي منتجات بعد"
+
+msgid "Notifications"
+msgstr "الإشعارات"
+
+msgid "Oldest"
+msgstr "الأقدم"
+
+msgid "Order notes"
+msgstr "ملاحظات الطلب"
+
+msgid "Order placed"
+msgstr "تم تقديم الطلب"
+
+msgid "Order progress"
+msgstr "تقدم الطلب"
+
+msgid "Order summary"
+msgstr "ملخص الطلب"
+
+msgid "Page navigation"
+msgstr "التنقل بين الصفحات"
+
+msgid "Pay in cash when you receive your order."
+msgstr "ادفع نقداً عند استلام الطلب."
+
+msgid "Payment reference"
+msgstr "مرجع الدفع"
+
+msgid "Phone number"
+msgstr "رقم الهاتف"
+
+msgid "Pickup"
+msgstr "استلام"
+
+msgid "Pink"
+msgstr "وردي"
+
+msgid "Place order"
+msgstr "تأكيد الطلب"
+
+msgid "Popular"
+msgstr "الأكثر رواجاً"
+
+msgid "Post"
+msgstr "نشر"
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "Products"
+msgstr "المنتجات"
+
+msgid "Profile picture"
+msgstr "صورة الملف الشخصي"
+
+msgid "Questions"
+msgstr "الأسئلة"
+
+msgid "Ratings"
+msgstr "التقييمات"
+
+msgid "Register company"
+msgstr "تسجيل شركة"
+
+msgid "Related products"
+msgstr "منتجات مشابهة"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Remove all items from your cart?"
+msgstr "إزالة كل المنتجات من سلتك؟"
+
+msgid "Removed from saved items"
+msgstr "تمت الإزالة من المحفوظات"
+
+msgid "Resend code"
+msgstr "إعادة إرسال الرمز"
+
+msgid "Reset"
+msgstr "إعادة ضبط"
+
+msgid "Sale"
+msgstr "تخفيض"
+
+msgid "Sales orders"
+msgstr "طلبات البيع"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Saved"
+msgstr "المحفوظات"
+
+msgid "Search products or locations"
+msgstr "ابحث عن منتجات أو أماكن"
+
+msgid "Seller"
+msgstr "البائع"
+
+msgid "Seller tools"
+msgstr "أدوات البائع"
+
+msgid "Send inquiry"
+msgstr "إرسال استفسار"
+
+msgid "Shipping"
+msgstr "الشحن"
+
+msgid "Show"
+msgstr "عرض"
+
+msgid "Show all products"
+msgstr "عرض كل المنتجات"
+
+msgid "Show results"
+msgstr "عرض النتائج"
+
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+msgid "Sign out?"
+msgstr "هل تريد تسجيل الخروج؟"
+
+msgid "Something went wrong. Try again."
+msgstr "حدث خطأ. حاول مرة أخرى."
+
+msgid "Sort"
+msgstr "ترتيب"
+
+msgid "Sort by"
+msgstr "ترتيب حسب"
+
+msgid "Specifications"
+msgstr "المواصفات"
+
+msgid "Start a conversation directly with a seller from any product page!"
+msgstr "ابدأ محادثة مع البائع من صفحة أي منتج."
+
+msgid "Submit reference"
+msgstr "إرسال المرجع"
+
+msgid "Subtotal"
+msgstr "المجموع الفرعي"
+
+msgid "Support"
+msgstr "الدعم"
+
+msgid "Tap the heart on a product to find it here."
+msgstr "اضغط على القلب على أي منتج لتجده هنا."
+
+msgid "Tax"
+msgstr "الضريبة"
+
+msgid "This week"
+msgstr "هذا الأسبوع"
+
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Track order"
+msgstr "تتبع الطلب"
+
+msgid "Unavailable"
+msgstr "غير متاح"
+
+msgid "Username or email"
+msgstr "اسم المستخدم أو البريد الإلكتروني"
+
+msgid "Verify email"
+msgstr "تأكيد البريد الإلكتروني"
+
+msgid "Video"
+msgstr "فيديو"
+
+msgid "View Cart"
+msgstr "عرض السلة"
+
+msgid "We will email you a verification code."
+msgstr "سنرسل رمز التحقق إلى بريدك الإلكتروني."
+
+msgid "You"
+msgstr "أنت"
+
+msgid "Your cart is empty"
+msgstr "سلتك فارغة"
+
+msgid "in stock"
+msgstr "متاح"
+
+msgid "items"
+msgstr "منتجات"
+
+msgid "results"
+msgstr "نتائج"
+
+msgid "Confirmed"
+msgstr "تم التأكيد"
+
+msgid "Placed"
+msgstr "تم الطلب"
+
+msgid "Ready"
+msgstr "جاهز"
+
+msgid "Ready for Pickup"
+msgstr "جاهز للاستلام"
+
+msgid "Shipped"
+msgstr "تم الشحن"
+
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+msgid "Processing"
+msgstr "قيد التجهيز"
+
+msgid "Completed"
+msgstr "مكتمل"
+
+msgid "Cancelled"
+msgstr "ملغي"
+
+msgid "Paid"
+msgstr "مدفوع"
+
+msgid "Awaiting Confirmation"
+msgstr "بانتظار التأكيد"
+
+msgid "Failed"
+msgstr "فشل"
+
+msgid "Refunded"
+msgstr "تم رد المبلغ"
+
+msgid "Pay at Meetup"
+msgstr "الدفع عند اللقاء"
+
+msgid "Mobile Money"
+msgstr "الدفع عبر الهاتف"
+
+msgid "Bank Transfer"
+msgstr "تحويل مصرفي"
+
+msgid "First name"
+msgstr "الاسم الأول"
+
+msgid "Last name"
+msgstr "اسم العائلة"
+
+msgid "Graduation year"
+msgstr "سنة التخرج"
+
+msgid "Major"
+msgstr "التخصص"
+
+msgid "Instagram handle"
+msgstr "اسم المستخدم في إنستغرام"
+
+msgid "Linkedin url"
+msgstr "رابط لينكد إن"
+
+msgid "Enter a campus or meetup location."
+msgstr "أدخل الحرم الجامعي أو مكان اللقاء."
+
+msgid "Enter a delivery address."
+msgstr "أدخل عنوان التوصيل."
+
+msgid "Item removed from cart."
+msgstr "تمت إزالة المنتج من السلة."
+
+msgid "Cart cleared."
+msgstr "تم إفراغ السلة."
+
+msgid "This item is out of stock."
+msgstr "نفد هذا المنتج."
+
+msgid "Only %(count)s in stock."
+msgstr "المتبقي %(count)s فقط."
+
+msgid "Item saved"
+msgstr "تم الحفظ"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Add another link"
+msgstr "إضافة رابط آخر"
+
+msgid "Add from a link"
+msgstr "إضافة من رابط"
+
+msgid "Add your first product"
+msgstr "أضف أول منتج لك"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "All listings"
+msgstr "كل الإعلانات"
+
+msgid "Analytics and storage"
+msgstr "التحليلات والتخزين"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Area"
+msgstr "المنطقة"
+
+msgid "Buyer or order number"
+msgstr "المشتري أو رقم الطلب"
+
+msgid "Buyers"
+msgstr "المشترون"
+
+msgid "Change plan"
+msgstr "تغيير الخطة"
+
+msgid "Change storage plan?"
+msgstr "هل تريد تغيير خطة التخزين؟"
+
+msgid "Choose a location"
+msgstr "اختر موقعاً"
+
+msgid "Choose files or drop them here"
+msgstr "اختر الملفات أو اسحبها هنا"
+
+msgid "Click rate"
+msgstr "نسبة النقر"
+
+msgid "Clicks"
+msgstr "النقرات"
+
+msgid "Closes"
+msgstr "يغلق"
+
+msgid "Company name"
+msgstr "اسم الشركة"
+
+msgid "Confirm payment received"
+msgstr "تأكيد استلام الدفعة"
+
+msgid "Confirm payment received?"
+msgstr "هل استلمت الدفعة؟"
+
+msgid "Discount, SKU and shipping"
+msgstr "الخصم ورمز المنتج والشحن"
+
+msgid "District"
+msgstr "المقاطعة"
+
+msgid "Edit company"
+msgstr "تعديل الشركة"
+
+msgid "Edit product"
+msgstr "تعديل المنتج"
+
+msgid "Filter by listing date"
+msgstr "تصفية حسب تاريخ النشر"
+
+msgid "From"
+msgstr "من"
+
+msgid "Location unavailable. Enter the area manually."
+msgstr "الموقع غير متاح. أدخل المنطقة يدوياً."
+
+msgid "Logo"
+msgstr "الشعار"
+
+msgid "Low stock"
+msgstr "مخزون منخفض"
+
+msgid "Manage"
+msgstr "إدارة"
+
+msgid "Media link"
+msgstr "رابط الوسائط"
+
+msgid "Meeting point"
+msgstr "مكان اللقاء"
+
+msgid "Most viewed"
+msgstr "الأكثر مشاهدة"
+
+msgid "My purchases"
+msgstr "مشترياتي"
+
+msgid "No matching orders"
+msgstr "لا توجد طلبات مطابقة"
+
+msgid "Open"
+msgstr "مفتوح"
+
+msgid "Open orders"
+msgstr "الطلبات المفتوحة"
+
+msgid "Opening hours and links"
+msgstr "ساعات العمل والروابط"
+
+msgid "Opens"
+msgstr "يفتح"
+
+msgid "Order status"
+msgstr "حالة الطلب"
+
+msgid "Orders"
+msgstr "الطلبات"
+
+msgid "Original price"
+msgstr "السعر الأصلي"
+
+msgid "Overview"
+msgstr "نظرة عامة"
+
+msgid "Payment"
+msgstr "الدفع"
+
+msgid "Photos"
+msgstr "الصور"
+
+msgid "Photos and video"
+msgstr "الصور والفيديو"
+
+msgid "Pick on map"
+msgstr "اختر على الخريطة"
+
+msgid "Pin"
+msgstr "تثبيت"
+
+msgid "Preferred contact"
+msgstr "طريقة التواصل المفضلة"
+
+msgid "Product name"
+msgstr "اسم المنتج"
+
+msgid "Product or SKU"
+msgstr "المنتج أو رمزه"
+
+msgid "Publish product"
+msgstr "نشر المنتج"
+
+msgid "Read messages"
+msgstr "الرسائل المقروءة"
+
+msgid "Region"
+msgstr "الإقليم"
+
+msgid "Retry loading districts"
+msgstr "أعد تحميل المقاطعات"
+
+msgid "Save status"
+msgstr "حفظ الحالة"
+
+msgid "Save this location"
+msgstr "حفظ هذا الموقع"
+
+msgid "Saved locations"
+msgstr "المواقع المحفوظة"
+
+msgid "Search places"
+msgstr "ابحث عن مكان"
+
+msgid "Sold"
+msgstr "تم البيع"
+
+msgid "Storage"
+msgstr "التخزين"
+
+msgid "This order has multiple sellers. Update your items individually."
+msgstr "يضم الطلب عدة بائعين. حدّث منتجاتك بشكل فردي."
+
+msgid "To"
+msgstr "إلى"
+
+msgid "Unpin"
+msgstr "إلغاء التثبيت"
+
+msgid "Up to six files. Your first photo is the cover."
+msgstr "حتى ستة ملفات. الصورة الأولى هي الغلاف."
+
+msgid "Update item"
+msgstr "تحديث المنتج"
+
+msgid "Use GPS"
+msgstr "استخدم GPS"
+
+msgid "Use as default"
+msgstr "استخدم كموقع افتراضي"
+
+msgid "Use this location"
+msgstr "استخدم هذا الموقع"
+
+msgid "View sales history"
+msgstr "عرض سجل المبيعات"
+
+msgid "View shop"
+msgstr "عرض المتجر"
+
+msgid "Views"
+msgstr "المشاهدات"
+
+msgid "Views by category"
+msgstr "المشاهدات حسب الفئة"
+
+msgid "Website"
+msgstr "الموقع الإلكتروني"
+
+msgid "What are you selling?"
+msgstr "ماذا تبيع؟"
+
+msgid "You can add up to six files."
+msgstr "يمكنك إضافة ستة ملفات كحد أقصى."
+
+msgid "Your items"
+msgstr "منتجاتك"
+
+msgid "Your subtotal"
+msgstr "مجموع منتجاتك"
+
+msgid "month"
+msgstr "شهر"
+
+msgid "views"
+msgstr "مشاهدة"
+
+msgid "Enter a positive price."
+msgstr "أدخل سعراً موجباً."
+
+msgid "Enter at least one unit."
+msgstr "أدخل وحدة واحدة على الأقل."
+
+msgid "Add at least one product photo."
+msgstr "أضف صورة واحدة للمنتج على الأقل."
+
+msgid "Item posted successfully."
+msgstr "تم نشر المنتج."
+
+msgid "Item updated."
+msgstr "تم تحديث المنتج."
+
+msgid "Add your phone number before selling."
+msgstr "أضف رقم هاتفك قبل البيع."
+
+msgid "Could not import the media link. Check the URL and try again."
+msgstr "تعذر تحميل الملف. تحقق من الرابط وحاول مرة أخرى."
+
+msgid "End date must follow start date."
+msgstr "لا يمكن أن يسبق تاريخ النهاية تاريخ البداية."
+
+msgid "Generated automatically"
+msgstr "يُنشأ تلقائياً"
+
+msgid "Describe the item and its condition"
+msgstr "صف المنتج وحالته"
+
+msgid "Print"
+msgstr "طباعة"
+
+msgid "Bill to"
+msgstr "الفاتورة باسم"
+
+msgid "Unit price"
+msgstr "سعر الوحدة"
+
+msgid "Follow"
+msgstr "متابعة"
+
+msgid "Unfollow"
+msgstr "إلغاء المتابعة"
+
+msgid "Followers"
+msgstr "المتابعون"
+
+msgid "Reviews"
+msgstr "المراجعات"
+
+msgid "Your rating"
+msgstr "تقييمك"
+
+msgid "Your review"
+msgstr "مراجعتك"
+
+msgid "Highest rating"
+msgstr "التقييم الأعلى"
+
+msgid "Lowest rating"
+msgstr "التقييم الأدنى"
+
+msgid "Report shop"
+msgstr "الإبلاغ عن المتجر"
+
+msgid "Search this shop"
+msgstr "البحث في هذا المتجر"
+
+msgid "Pinned"
+msgstr "مثبت"
+
+msgid "Delete this review?"
+msgstr "هل تريد حذف هذه المراجعة؟"
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Send report"
+msgstr "إرسال البلاغ"
+
+msgid "Closed"
+msgstr "مغلق"
+
+msgid "In-app Chat"
+msgstr "محادثة داخل التطبيق"
+
+msgid "University Email"
+msgstr "البريد الإلكتروني الجامعي"
+
+msgid "Phone Number"
+msgstr "رقم الهاتف"
+
+msgid "Used"
+msgstr "مستعمل"

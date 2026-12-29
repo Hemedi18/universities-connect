@@ -42,3 +42,9 @@ Options -Indexes
     ExpiresByType application/javascript "access plus 1 month"
     ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
+
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION BEGIN
+PassengerAppRoot "/home/eduspher/uconnect"
+PassengerBaseURI "/"
+PassengerPython "/home/eduspher/virtualenv/uconnect/3.11/bin/python"
+# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION END

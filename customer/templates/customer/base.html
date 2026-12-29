@@ -1,0 +1,99 @@
+{% load static i18n pwa storefront %}
+<!doctype html>
+<html lang="{{ request.LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{% block title %}U-Connect{% endblock %}</title>
+    <link rel="icon" href="{% static 'images/uconnect.ico' %}">
+    {% progressive_web_app_meta %}
+    <script>
+        try {
+            const theme = localStorage.getItem('uc_theme') || (localStorage.getItem('theme') === 'dark-mode' ? 'dark' : 'light');
+            document.documentElement.dataset.theme = theme;
+        } catch {}
+    </script>
+    <link rel="stylesheet" href="{% static 'customer/shop.css' %}">
+    <script defer src="{% static 'customer/shop.js' %}"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body data-page="{{ request.resolver_match.url_name }}">
+{% with route=request.resolver_match.url_name app=request.resolver_match.app_name %}
+<header class="mast">
+    <div class="wrap mast-row">
+        <a class="brand" href="{% url 'customer:home' %}" aria-label="U-Connect">
+            <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+                <path d="M5 12Q5 9 9 9H31Q35 9 35 12L37 31Q37 37 31 37H9Q3 37 3 31Z" fill="currentColor"/>
+                <path d="M13 14V10a7 7 0 0 1 14 0v4" fill="none" stroke="currentColor" stroke-width="3.5"/>
+                <path d="M13 18v3a7 7 0 0 0 14 0v-3" stroke="var(--paper)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            </svg>
+            <span>U-Connect</span>
+        </a>
+        <div class="search-row{% if app != 'customer' or route != 'home' %} desktop-search{% endif %}">
+            <form action="{% url 'customer:home' %}" method="get" class="search" role="search" data-suggest="{% url 'customer:search_suggest' %}">
+                <button aria-label="{% trans 'Search' %}">{% icon "search" %}</button>
+                <input type="search" name="q" placeholder="{% trans 'Search products or locations' %}" aria-label="{% trans 'Search products or locations' %}" value="{{ query }}" autocomplete="off" enterkeyhint="search">
+                {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+                {% if filter_status %}<input type="hidden" name="filter" value="{{ filter_status }}">{% endif %}
+                <div class="suggestions" hidden></div>
+            </form>
+            {% if app == 'customer' and route == 'home' %}
+            <button class="filter-button" data-open="filters" aria-label="{% trans 'Filters' %}" title="{% trans 'Filters' %}">{% icon "filters" %}</button>
+            {% endif %}
+        </div>
+        {% block navigation %}
+        <nav class="primary" aria-label="{% trans 'Main Navigation' %}">
+            <a href="{% url 'customer:home' %}" {% if app == 'customer' and route == 'home' or route == 'item_detail' %}aria-current="page"{% endif %}>{% icon 'home' %}{% trans "Home" %}</a>
+            <a href="{% url 'customer:saved' %}" {% if route == 'saved' %}aria-current="page"{% endif %}>{% icon 'heart' %}{% trans "Saved" %}</a>
+            <a href="{% url 'customer:view_cart' %}" {% if route == 'view_cart' or route == 'checkout' %}aria-current="page"{% endif %}>{% icon 'cart' %}{% trans "Cart" %}<b data-cart-count {% if not cart_item_count %}hidden{% endif %}>{{ cart_item_count }}</b></a>
+            <a href="{% url 'chat:inbox' %}" {% if app == 'chat' %}aria-current="page"{% endif %}>{% icon 'chat' %}{% trans "Messages" %}{% if unread_messages_count %}<b>{{ unread_messages_count }}</b>{% endif %}</a>
+            <a href="{% url 'users:home' %}" {% if app == 'users' or route == 'my_orders' or route == 'order_detail' or route == 'order_success' %}aria-current="page"{% endif %}>{% icon 'user' %}{% trans "Account" %}</a>
+        </nav>
+        {% endblock %}
+        <div class="tools">
+            {% block extra_tools %}{% endblock %}
+            {% if user.is_authenticated %}
+            <a class="icon-btn" href="{% url 'business:user_notifications' %}" aria-label="{% trans 'Notifications' %}">{% icon 'bell' %}{% if unread_notifications_count %}<b>{{ unread_notifications_count }}</b>{% endif %}</a>
+            {% endif %}
+            <button class="lang" data-open="preferences" aria-label="{% trans 'Language' %} · {% trans 'Appearance' %}">{% icon "globe" %}{{ request.LANGUAGE_CODE|upper }}{% icon "down" %}</button>
+        </div>
+    </div>
+</header>
+{% endwith %}
+<main class="wrap">
+    {% for message in messages %}
+        <div class="notice uc-toast-{{ message.tags }}" role="status">{{ message }}<button class="icon-btn" data-dismiss aria-label="{% trans 'Close' %}">{% icon "close" %}</button></div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+<footer class="wrap foot">
+    <a href="{% url 'customer:home' %}">{% trans 'Shop' %}</a>
+    <a href="{% url 'customer:about' %}">{% trans "About" %}</a>
+    <a href="{% url 'customer:contact' %}">{% trans "Contact" %}</a>
+    <a href="{% url 'guest_chat' %}">{% trans "Support" %}</a>
+    <a href="{% url 'customer:documentation' %}">{% trans "Help / Docs" %}</a>
+    <a href="{% url 'business:post_item' %}">{% trans "Sell" %}</a>
+    {% if user.is_staff %}<a href="{% url 'management:dashboard' %}">{% trans "Dashboard" %}</a>{% endif %}
+</footer>
+<dialog id="preferences" aria-labelledby="pref-heading">
+    <div class="row"><h2 id="pref-heading">{% trans 'Language' %}</h2>{% include "customer/parts/close.html" %}</div>
+    <div class="choices">
+        {% get_available_languages as languages %}
+        {% for code, name in languages %}
+            <a href="{% url 'set_language_direct' code %}?next={{ request.get_full_path|urlencode }}" lang="{{ code }}" {% if request.LANGUAGE_CODE == code %}aria-current="true"{% endif %}>{% if code == 'ar' %}العربية{% elif code == 'sw' %}Kiswahili{% else %}English{% endif %}</a>
+        {% endfor %}
+    </div>
+    <h2>{% trans 'Appearance' %}</h2>
+    <div class="choices">
+        <button data-theme="light">{% trans 'Light' %}</button>
+        <button data-theme="dark">{% trans 'Dark' %}</button>
+        <button data-theme="pink">{% trans 'Pink' %}</button>
+        <button data-theme="gold">{% trans 'Gold' %}</button>
+        <button data-theme="emerald">{% trans 'Emerald' %}</button>
+    </div>
+</dialog>
+<div class="toast" role="status" hidden data-error="{% trans 'Something went wrong. Try again.' %}">
+    <span></span><a hidden href="{% url 'customer:view_cart' %}">{% trans 'View Cart' %}</a>
+</div>
+</body>
+</html>

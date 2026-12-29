@@ -10,22 +10,32 @@ class MessageForm(forms.ModelForm):
         model = Message
         fields = ["content", "image"]
         widgets = {
-            "content": forms.TextInput(
+            "content": forms.Textarea(
                 attrs={
-                    "class": "form-control uc-chat-text-input",
-                    "placeholder": "Type a message...",
+                    "class": "chat-input",
+                    "placeholder": "Write a message...",
+                    "rows": "1",
                     "autocomplete": "off",
-                    "autofocus": "autofocus",
+                    "enterkeyhint": "send",
                 }
             ),
             "image": forms.FileInput(
                 attrs={
-                    "class": "d-none",
                     "id": "chat-image-input",
                     "accept": "image/*",
+                    "hidden": True,
                 }
             ),
         }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        content = (cleaned_data.get("content") or "").strip()
+        image = cleaned_data.get("image")
+        if not content and not image:
+            raise forms.ValidationError("Enter a message or attach an image.")
+        cleaned_data["content"] = content
+        return cleaned_data
 
     def clean_image(self):
         image = self.cleaned_data.get("image")

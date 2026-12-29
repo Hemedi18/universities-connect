@@ -1,0 +1,8 @@
+{% load i18n storefront %}
+    {% if page.has_other_pages %}
+        <nav class="pager" aria-label="{% trans 'Page navigation' %}">
+            {% if page.has_previous %}<a class="btn" href="{% querystring page=page.previous_page_number %}">{% icon 'back' %}{% trans 'Previous' %}</a>{% endif %}
+            <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}<a class="btn primary-btn" href="{% querystring page=page.next_page_number %}">{% trans 'Next' %}{% icon 'arrow' %}</a>{% endif %}
+        </nav>
+    {% endif %}

@@ -1,0 +1,11 @@
+{% load storefront money_tags i18n %}
+<a class="order-row" href="{% url 'customer:order_detail' order.id %}">
+    <div class="row">
+        <strong>{{ order.order_number }}</strong>
+        <span class="pill {% if order.status == 'cancelled' %}cancelled{% endif %}">{% trans order.get_status_display %}</span>
+    </div>
+    <div class="row">
+        <small>{{ order.created_at|date:"d M Y" }} · {{ order.items.count }} {% trans 'items' %}</small>
+        <strong>{{ order.total_tan|tsh }}</strong>
+    </div>
+</a>

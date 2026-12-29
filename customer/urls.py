@@ -16,6 +16,8 @@ urlpatterns = [
         views.whatsapp_share,
         name="whatsapp_share",
     ),
+    path("saved/", views.saved_items, name="saved"),
+    path("saved/<int:item_id>/", views.save_item, name="save_item"),
     path("cart/", views.view_cart, name="view_cart"),
     path("cart/add/<int:item_id>/", views.add_to_cart, name="add_to_cart"),
     path("cart/update/<int:item_id>/", views.update_cart, name="update_cart"),

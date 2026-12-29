@@ -1,142 +1,52 @@
-{% extends 'business/base.html' %}
-{% load static %}
-{% load tancoin_tags %}
-
-{% block title %}Checkout · U-Connect{% endblock %}
-{% block body_class %}cf-flow{% endblock %}
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/checkout-flow.css' %}?v=4">
-{% endblock %}
-
+{% extends 'customer/base.html' %}
+{% load i18n storefront money_tags %}
+{% block title %}{% trans "Checkout" %} · U-Connect{% endblock %}
 {% block content %}
-<div class="cf-shell{% if form.errors %} is-editing{% endif %}" id="cf-checkout">
-    <header class="cf-top">
-        <a href="{% url 'customer:view_cart' %}" aria-label="Back"><i class="bi bi-arrow-left"></i></a>
-        <h1>Checkout</h1>
-        <span style="width:40px;"></span>
-    </header>
-
-    <form method="post" novalidate>
-        {% csrf_token %}
-        {% if form.non_field_errors %}
-        <div class="cf-body"><div class="alert alert-danger">{{ form.non_field_errors }}</div></div>
-        {% endif %}
-
-        <div class="cf-body">
-            {# —— Payment —— #}
-            <section class="cf-section">
-                <div class="cf-section-head">
-                    <h2>Payment</h2>
-                </div>
-                {{ form.payment_method }}
-                <div class="cf-pay-list">
-                    <div class="cf-pay-option" style="cursor:default;">
-                        <span class="cf-pay-icon"><i class="bi bi-cash-stack"></i></span>
-                        <span class="cf-pay-label">Cash on Delivery</span>
-                        <span class="cf-radio" style="border-color:var(--uc-ink);" aria-hidden="true"><span style="position:absolute;inset:3px;border-radius:50%;background:var(--uc-ink);"></span></span>
-                    </div>
-                </div>
-                <p class="cf-ship-summary" style="margin-top:0.5rem;">
-                    Pay in cash when you receive your order.
-                </p>
-            </section>
-
-            {# —— Shipping —— #}
-            <section class="cf-section">
-                <div class="cf-section-head">
-                    <h2>Shipping Information</h2>
-                    <button type="button" class="cf-edit-toggle" id="cf-edit-ship">{% if form.errors %}Done{% else %}Edit{% endif %}</button>
-                </div>
-
-                <div class="cf-ship-summary" id="cf-ship-summary">
-                    <div><strong id="cf-sum-name">{{ form.full_name.value|default:user.get_full_name|default:user.username }}</strong></div>
-                    <div id="cf-sum-phone">{{ form.phone.value|default:"—" }}{% if form.email.value %} · {{ form.email.value }}{% endif %}</div>
-                    <div id="cf-sum-place">
-                        {% if form.campus_location.value %}{{ form.campus_location.value }}{% elif form.address_line.value %}{{ form.address_line.value }}{% else %}Tap Edit to add pickup / delivery details{% endif %}
-                    </div>
-                </div>
-
-                <div class="cf-ship-fields">
-                    <div class="cf-fulfill">
-                        {% for radio in form.fulfillment_method %}
-                        <label>{{ radio.tag }} {{ radio.choice_label }}</label>
-                        {% endfor %}
-                    </div>
-                    {{ form.fulfillment_method.errors }}
-
-                    <div class="cf-field">
-                        <label>{{ form.full_name.label }}</label>
-                        {{ form.full_name }}
-                        {{ form.full_name.errors }}
-                    </div>
-                    <div class="cf-field">
-                        <label>{{ form.phone.label }}</label>
-                        {{ form.phone }}
-                        {{ form.phone.errors }}
-                    </div>
-                    <div class="cf-field">
-                        <label>{{ form.email.label }}</label>
-                        {{ form.email }}
-                        {{ form.email.errors }}
-                    </div>
-                    <div class="cf-field">
-                        <label>{{ form.campus_location.label }}</label>
-                        {{ form.campus_location }}
-                        {{ form.campus_location.errors }}
-                    </div>
-                    <div class="cf-field">
-                        <label>{{ form.address_line.label }}</label>
-                        {{ form.address_line }}
-                        {{ form.address_line.errors }}
-                    </div>
-                    <div class="cf-field">
-                        <label>{{ form.notes.label }}</label>
-                        {{ form.notes }}
-                    </div>
-                </div>
-            </section>
-
-            {# Mini order list #}
-            <section class="cf-section">
-                <div class="cf-section-head"><h2>Order</h2></div>
-                {% for line in cart_lines %}
-                <div class="d-flex justify-content-between mb-2" style="font-size:0.88rem;">
-                    <span>{{ line.item.title|truncatechars:26 }} × {{ line.quantity }}</span>
-                    <span>{{ line.line_total|floatformat:0 }}</span>
-                </div>
+<div class="row section-heading"><h1>{% trans 'Checkout' %}</h1><a class="link" href="{% url 'customer:view_cart' %}">{% trans 'Edit cart' %}</a></div>
+<form method="post" id="checkout" class="split">
+    {% csrf_token %}
+    {{ form.payment_method }}
+    <div class="stack">
+        {{ form.non_field_errors }}{{ form.payment_method.errors }}
+        <section class="panel stack">
+            <h2>{% trans 'How will you get your order?' %}</h2>
+            <div class="actions">
+                {% for radio in form.fulfillment_method %}
+                    <label class="btn">{{ radio.tag }}{% if radio.data.value == 'delivery' %}{% trans 'Delivery' %}{% else %}{% trans 'Pickup' %}{% endif %}</label>
                 {% endfor %}
-                {% if shipping_preview_tan %}
-                <div class="d-flex justify-content-between small text-muted mt-2">
-                    <span>Shipping preview</span>
-                    <span>+{{ shipping_preview_tan|floatformat:0 }}</span>
-                </div>
-                {% endif %}
-            </section>
-        </div>
-
-        <div class="cf-footer">
-            <div class="cf-footer-inner">
-                <div class="cf-total-row">
-                    <span>Total</span>
-                    <strong>{{ subtotal_tan|floatformat:0 }}</strong>
-                </div>
-                <button type="submit" class="cf-btn cf-btn-dark">Pay</button>
             </div>
+            {{ form.fulfillment_method.errors }}
+            <label data-method="campus_pickup">{% trans 'Campus or meeting point' %}{{ form.campus_location }}{{ form.campus_location.errors }}</label>
+            <label data-method="delivery">{% trans 'Delivery address' %}{{ form.address_line }}{{ form.address_line.errors }}</label>
+        </section>
+        <section class="panel stack">
+            <h2>{% trans 'Contact details' %}</h2>
+            <label>{% trans 'Full name' %}{{ form.full_name }}{{ form.full_name.errors }}</label>
+            <label>{% trans 'Phone number' %}{{ form.phone }}{{ form.phone.errors }}</label>
+            <details {% if form.email.errors or form.notes.errors or form.notes.value %}open{% endif %}>
+                <summary>{% trans 'Email and notes (optional)' %}</summary>
+                <div class="stack">
+                    <label>{% trans 'Email' %}{{ form.email }}{{ form.email.errors }}</label>
+                    <label>{% trans 'Order notes' %}{{ form.notes }}{{ form.notes.errors }}</label>
+                </div>
+            </details>
+        </section>
+    </div>
+    <aside class="panel stack summary">
+        <h2>{% trans 'Order summary' %}</h2>
+        {% for line in cart_lines %}
+            <div class="row amount"><span>{{ line.item.title }} × {{ line.quantity }}</span><strong>{{ line.line_total|tsh }}</strong></div>
+        {% endfor %}
+        <div class="row amount">
+            <span>{% trans 'Shipping' %}</span>
+            <strong data-pickup="{{ pickup_fee|tsh }}" data-delivery="{{ delivery_fee|tsh }}">{{ pickup_fee|tsh }}</strong>
         </div>
-    </form>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-(function () {
-  var shell = document.getElementById('cf-checkout');
-  var btn = document.getElementById('cf-edit-ship');
-  if (!shell || !btn) return;
-  btn.addEventListener('click', function () {
-    shell.classList.toggle('is-editing');
-    btn.textContent = shell.classList.contains('is-editing') ? 'Done' : 'Edit';
-  });
-})();
-</script>
+        <div class="row total"><strong>{% trans 'Total' %}</strong>
+            <strong class="price" data-pickup="{{ pickup_total|tsh }}" data-delivery="{{ delivery_total|tsh }}">{{ pickup_total|tsh }}</strong>
+        </div>
+        <noscript>{% trans 'Delivery' %} · {{ delivery_total|tsh }}</noscript>
+        <p class="muted">{% trans 'Pay in cash when you receive your order.' %}</p>
+        <button class="btn primary-btn">{% trans 'Place order' %}{% icon 'arrow' %}</button>
+    </aside>
+</form>
 {% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'business/seller_base.html' %}
+{% load storefront i18n l10n %}
+{% block title %}{% trans 'Analytics and storage' %} · U-Connect{% endblock %}
+{% block content %}
+<div class="narrow">
+    <div class="row section-heading"><h1>{% trans 'Analytics and storage' %}</h1></div>
+    <div class="stack">
+        <section class="panel stack">
+            <h2>{% trans 'All listings' %} · {{ total_listings }}</h2>
+            <div class="stats">
+                <div><strong>{{ total_views }}</strong>{% trans 'Views' %}</div>
+                <div><strong>{{ total_clicks }}</strong>{% trans 'Clicks' %}</div>
+                <div><strong>{{ click_through_rate }}%</strong>{% trans 'Click rate' %}</div>
+                <div><strong>{{ total_buyers }}</strong>{% trans 'Buyers' %}</div>
+                <div><strong>{{ total_read_chats }}</strong>{% trans 'Read messages' %}</div>
+                <div><strong>{{ sold_listings }}</strong>{% trans 'Sold' %}</div>
+            </div>
+            {% for cat in categories %}
+                <details>
+                    <summary>{{ cat.name }} · {{ cat.items_count }}</summary>
+                    <dl>
+                        <dt>{% trans 'Views' %}</dt><dd>{{ cat.views }}</dd>
+                        <dt>{% trans 'Clicks' %}</dt><dd>{{ cat.clicks }} ({{ cat.conversion_rate }}%)</dd>
+                        <dt>{% trans 'Read messages' %}</dt><dd>{{ cat.read_chats }}</dd>
+                        <dt>{% trans 'Buyers' %}</dt><dd>{{ cat.buyers }}</dd>
+                        <dt>{% trans 'Storage' %}</dt><dd>{{ cat.disk_formatted }}</dd>
+                    </dl>
+                </details>
+            {% endfor %}
+        </section>
+        <section class="panel stack">
+            <h2>{% trans 'Storage' %}</h2>
+            <div class="metric">
+                <div class="row">{{ storage.total_formatted }} / {{ storage.quota_formatted }} <strong>{{ storage.used_percentage }}%</strong></div>
+                <progress max="100" value="{{ storage.used_percentage|unlocalize }}"></progress>
+            </div>
+            <dl>
+                <dt>{% trans 'Photos' %}</dt><dd>{{ storage.images_formatted }}</dd>
+                <dt>{% trans 'Video' %}</dt><dd>{{ storage.videos_formatted }}</dd>
+                <dt>{% trans 'Messages' %}</dt><dd>{{ storage.chat_formatted }}</dd>
+                <dt>{% trans 'Profile picture' %}</dt><dd>{{ storage.profile_formatted }}</dd>
+            </dl>
+            <details>
+                <summary>{{ storage.plan_name }}</summary>
+                <form class="stack" method="post" action="{% url 'business:upgrade_storage_plan' %}" data-confirm="{% trans 'Change storage plan?' %}">
+                    {% csrf_token %}
+                    <select name="plan_code" required aria-label="{% trans 'Storage' %}">
+                        <option value="">{% trans 'Change plan' %}</option>
+                        <option value="free">Free · 100 MB</option>
+                        <option value="pro">Pro · 1 GB · Tsh 5,000 / {% trans 'month' %}</option>
+                        <option value="business">Business · 5 GB · Tsh 15,000 / {% trans 'month' %}</option>
+                    </select>
+                    <button class="btn">{% trans 'Change plan' %}</button>
+                </form>
+            </details>
+        </section>
+    </div>
+</div>
+{% endblock %}

@@ -1,49 +1,38 @@
-{% extends 'business/base.html' %}
-{% load static %}
-
-{% block title %}Register Company - U-Connect{% endblock %}
-
+{% extends 'business/seller_base.html' %}
+{% load i18n static %}
+{% block title %}{% if form.instance.pk %}{% trans 'Edit company' %}{% else %}{% trans 'Register company' %}{% endif %} · U-Connect{% endblock %}
+{% block seller_head %}<script defer src="{% static 'js/districts.js' %}"></script>{% endblock %}
 {% block content %}
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
-                    <h2 class="text-center mb-4">Register Your Company</h2>
-                    <p class="text-muted text-center mb-4">Create a business profile to start selling on U-Connect.</p>
-                    
-                    <form method="post" enctype="multipart/form-data">
-                        {% csrf_token %}
-                        
-                        {% if form.non_field_errors %}
-                            <div class="alert alert-danger">
-                                {{ form.non_field_errors }}
-                            </div>
-                        {% endif %}
-
-                        {% for field in form %}
-                            <div class="mb-3">
-                                <label for="{{ field.id_for_label }}" class="form-label fw-bold">{{ field.label }}</label>
-                                {{ field }}
-                                {% if field.help_text %}
-                                    <div class="form-text">{{ field.help_text }}</div>
-                                {% endif %}
-                                {% if field.errors %}
-                                    <div class="text-danger small">
-                                        {{ field.errors.0 }}
-                                    </div>
-                                {% endif %}
-                            </div>
-                        {% endfor %}
-
-                        <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-primary">Create Company Profile</button>
-                            <a href="{% url 'customer:home' %}" class="btn btn-outline-secondary">Cancel</a>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+<div class="narrow">
+    <div class="row section-heading">
+        <h1>{% if form.instance.pk %}{% trans 'Edit company' %}{% else %}{% trans 'Register company' %}{% endif %}</h1>
+        <a class="link" href="{% if form.instance.pk %}{% url 'company:dashboard' %}{% else %}{% url 'business:personal_dashboard' %}{% endif %}">{% trans 'Cancel' %}</a>
     </div>
+    <form class="stack" id="company" data-districts="{% url 'company:ajax_load_districts' %}" method="post" enctype="multipart/form-data">
+        {% csrf_token %}{{ form.non_field_errors }}
+        <section class="panel stack">
+            <label>{% trans 'Company name' %}{{ form.name }}{{ form.name.errors }}</label>
+            <label>{% trans 'Phone number' %} / WhatsApp{{ form.whatsapp_number }}{{ form.whatsapp_number.errors }}</label>
+            <label>{% trans 'Logo' %}{{ form.logo }}{{ form.logo.errors }}</label>
+            <label>{% trans 'Description' %}{{ form.description }}{{ form.description.errors }}</label>
+        </section>
+        <section class="panel stack">
+            <h2>{% trans 'Location' %}</h2>
+            <label>{% trans 'Region' %}{{ form.region }}{{ form.region.errors }}</label>
+            <label>{% trans 'District' %}{{ form.district }}{{ form.district.errors }}</label>
+            <button type="button" id="district-retry" class="link" hidden>{% trans 'Retry loading districts' %}</button>
+            <label>{% trans 'Address' %}{{ form.address }}{{ form.address.errors }}</label>
+        </section>
+        <details class="panel" {% if form.errors %}open{% endif %}>
+            <summary>{% trans 'Opening hours and links' %}</summary>
+            <div class="stack">
+                <label>{% trans 'Opens' %}{{ form.opening_time }}{{ form.opening_time.errors }}</label>
+                <label>{% trans 'Closes' %}{{ form.closing_time }}{{ form.closing_time.errors }}</label>
+                <label>Instagram{{ form.instagram_link }}{{ form.instagram_link.errors }}</label>
+                <label>{% trans 'Website' %}{{ form.website_link }}{{ form.website_link.errors }}</label>
+            </div>
+        </details>
+        <button class="btn primary-btn">{% if form.instance.pk %}{% trans 'Save changes' %}{% else %}{% trans 'Register company' %}{% endif %}</button>
+    </form>
 </div>
 {% endblock %}

@@ -75,8 +75,9 @@ def inbox(request):
     chats = get_user_conversations(request.user)
     user_agent = request.META.get("HTTP_USER_AGENT", "").lower()
     is_mobile = any(m in user_agent for m in ["mobile", "android", "iphone", "ipad"])
+    force_list = request.GET.get("list") == "1"
 
-    if not is_mobile and chats:
+    if not is_mobile and not force_list and chats:
         return redirect("chat:chat_room", conversation_id=chats[0]["conversation"].id)
 
     return render(request, "chat/inbox.html", {"chats": chats})
@@ -100,11 +101,22 @@ def chat_room(request, conversation_id):
             username = "Deleted User"
             first_name = "Deleted User"
             id = None
+            profile = None
+
+            def get_full_name(self):
+                return self.username
 
             def __str__(self):
                 return self.username
 
         other_user = DeletedUser()
+
+    cache.set(f"user_online_{request.user.id}", True, 15)
+    partner_online = (
+        bool(cache.get(f"user_online_{other_user.id}"))
+        if getattr(other_user, "id", None)
+        else False
+    )
 
     if request.method == "POST":
         form = MessageForm(request.POST, request.FILES)
@@ -123,13 +135,18 @@ def chat_room(request, conversation_id):
                             "id": message.id,
                             "content": message.content,
                             "image_url": message.image.url if message.image else None,
-                            "timestamp": message.timestamp.strftime("%I:%M %p"),
+                            "timestamp": message.timestamp.strftime("%H:%M"),
                             "sender_id": request.user.id,
                             "item": _item_payload(message),
                         },
                     }
                 )
             return redirect("chat:chat_room", conversation_id=conversation.id)
+        if request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return JsonResponse(
+                {"status": "error", "errors": form.errors},
+                status=400,
+            )
     else:
         form = MessageForm()
 
@@ -176,6 +193,7 @@ def chat_room(request, conversation_id):
             "chat_messages": conversation.messages.select_related("item").all(),
             "form": form,
             "other_user": other_user,
+            "partner_online": partner_online,
             "deals": deal_list,
             "rating_deal": rating_deal,
             "chats": all_chats,
@@ -264,7 +282,7 @@ def get_messages(request, conversation_id):
                 "sender_id": msg.sender_id,
                 "content": msg.content,
                 "image_url": msg.image.url if msg.image else None,
-                "timestamp": msg.timestamp.strftime("%I:%M %p"),
+                "timestamp": msg.timestamp.strftime("%H:%M"),
                 "is_sent": msg.sender_id == request.user.id,
                 "status": status,
                 "item": _item_payload(msg),
@@ -286,8 +304,9 @@ def get_messages(request, conversation_id):
         partner_info["name"] = other_user.username
         partner_info["is_online"] = other_online
         try:
-            if hasattr(other_user, "profile") and other_user.profile.image:
-                partner_info["avatar"] = other_user.profile.image.url
+            pic = getattr(other_user, "profile", None) and other_user.profile.profile_picture
+            if pic and "default_profile.jpg" not in pic.name:
+                partner_info["avatar"] = pic.url
         except Exception:
             pass
 

@@ -1,72 +1,56 @@
-{% extends 'business/base.html' %}
-{% load static %}
-{% load i18n %}
-{% load tancoin_tags %}
-
-{% block title %}{% trans "My Products" %} · U-Connect{% endblock %}
-{% block body_class %}mg-page{% endblock %}
-{% block main_class %}shop-full{% endblock %}
-
+{% extends 'business/seller_base.html' %}
+{% load storefront money_tags i18n %}
+{% block title %}{% trans 'My products' %} · U-Connect{% endblock %}
 {% block content %}
-<div class="mg-shell">
-    <header class="mg-top">
-        <div class="mg-top-text">
-            <h1>{% trans "My products" %}</h1>
-            <p>{% if items %}{{ items|length }} {% trans "listing" %}{{ items|length|pluralize }}{% else %}{% trans "No listings yet" %}{% endif %}</p>
-        </div>
-        <a href="{% url 'business:post_item' %}" class="mg-add">
-            <i class="bi bi-plus-lg"></i>
-            <span>{% trans "Add product" %}</span>
-        </a>
-    </header>
-
-    {% if items %}
-    <div class="mg-list">
+<div class="narrow">
+    <div class="row section-heading">
+        <h1>{% trans 'My products' %}</h1>
+        <a class="btn primary-btn" href="{% url 'business:post_item' %}">+ {% trans 'Add product' %}</a>
+    </div>
+    <form class="lookup" method="get">
+        <input type="search" name="term" value="{{ term }}" placeholder="{% trans 'Product or SKU' %}" aria-label="{% trans 'Product or SKU' %}">
+        {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+        <button class="icon-btn" aria-label="{% trans 'Search' %}">{% icon 'search' %}</button>
+    </form>
+    <nav class="segments" aria-label="{% trans 'Filters' %}">
+        <a href="{% querystring status=None page=None %}" {% if not status %}aria-current="true"{% endif %}>{% trans 'All' %}</a>
+        <a href="{% querystring status='active' page=None %}" {% if status == 'active' %}aria-current="true"{% endif %}>{% trans 'Active' %}</a>
+        <a href="{% querystring status='low' page=None %}" {% if status == 'low' %}aria-current="true"{% endif %}>{% trans 'Low stock' %}</a>
+        <a href="{% querystring status='sold' page=None %}" {% if status == 'sold' %}aria-current="true"{% endif %}>{% trans 'Sold' %}</a>
+    </nav>
+    <div class="stack">
         {% for item in items %}
-        <article class="mg-row">
-            <a class="mg-thumb" href="{% url 'customer:item_detail' item.id %}" aria-label="{% trans 'View' %} {{ item.title }}">
-                {% if item.image %}
-                <img src="{{ item.image.url }}" alt="" loading="lazy" width="96" height="96">
-                {% else %}
-                <span class="mg-thumb-empty"><i class="bi bi-image"></i></span>
-                {% endif %}
-            </a>
-
-            <div class="mg-body">
-                <div class="mg-title-row">
-                    <h2><a href="{% url 'customer:item_detail' item.id %}">{{ item.title|truncatechars:56 }}</a></h2>
-                    <span class="mg-badge mg-badge-{{ item.status|default:'active' }}">{{ item.status|default:'active'|title }}</span>
+        <article class="panel stock-row">
+            <a class="row" href="{% url 'customer:item_detail' item.pk %}">
+                {% include 'business/partials/seller_thumb.html' %}
+                <div class="grow">
+                    <h3>{{ item.title }}</h3>
+                    <strong>{{ item.price|tsh }}</strong>
+                    <p class="muted">{% if item.status == 'active' %}{{ item.stock_quantity }} {% trans 'in stock' %}{% else %}{% trans item.status|title %}{% endif %} · {{ item.views }} {% trans 'views' %}</p>
                 </div>
-                <div class="mg-price">{{ item.price|floatformat:0 }}</div>
-                <ul class="mg-meta">
-                    <li><i class="bi bi-box-seam"></i> {% trans "Stock" %} {{ item.stock_quantity }}</li>
-                    <li><i class="bi bi-eye"></i> {{ item.views }} {% trans "view" %}{{ item.views|pluralize }}</li>
-                    {% if item.condition %}<li>{{ item.get_condition_display }}</li>{% endif %}
-                    <li>{{ item.created_at|date:"M d, Y" }}</li>
-                </ul>
-            </div>
-
-            <div class="mg-actions">
-                <a href="{% url 'business:edit_item' item.id %}" class="mg-btn mg-btn-edit">
-                    <i class="bi bi-pencil-square"></i> {% trans "Edit" %}
-                </a>
-                <a href="{% url 'business:delete_item' item.id %}" class="mg-btn mg-btn-delete delete-item-btn" data-confirm="{% trans 'Delete this product?' %}">
-                    <i class="bi bi-trash3"></i> {% trans "Delete" %}
-                </a>
+            </a>
+            <div class="row">
+                <a class="btn grow" href="{% url 'business:edit_item' item.pk %}">{% trans 'Edit' %}</a>
+                {% if item.company_id %}
+                <form method="post" action="{% url 'business:toggle_pin_item' item.pk %}">
+                    {% csrf_token %}<button class="btn">{% if item.is_pinned %}{% trans 'Unpin' %}{% else %}{% trans 'Pin' %}{% endif %}</button>
+                </form>
+                {% endif %}
+                <form method="post" action="{% url 'business:delete_item' item.pk %}" data-confirm="{% trans 'Delete this product?' %} {{ item.title }}">
+                    {% csrf_token %}<button class="icon-btn danger" aria-label="{% trans 'Delete' %} {{ item.title }}">{% icon 'trash' %}</button>
+                </form>
             </div>
         </article>
+        {% empty %}
+            <div class="empty">{% icon 'box' %}
+                {% if term or status %}
+                    <h2>{% trans 'No products found' %}</h2><a class="link" href="{% url 'business:manage_items' %}">{% trans 'Clear all' %}</a>
+                {% else %}
+                    <h2>{% trans 'No products yet' %}</h2><a class="link" href="{% url 'business:post_item' %}">{% trans 'Start selling' %}</a>
+                {% endif %}
+            </div>
         {% endfor %}
     </div>
-    {% else %}
-    <div class="mg-empty">
-        <div class="mg-empty-icon"><i class="bi bi-bag-plus"></i></div>
-        <h2>{% trans "No products yet" %}</h2>
-        <p>{% trans "Upload your first listing and start selling on campus." %}</p>
-        <a href="{% url 'business:post_item' %}" class="mg-add mg-add-lg">
-            <i class="bi bi-plus-lg"></i>
-            <span>{% trans "Start selling" %}</span>
-        </a>
-    </div>
-    {% endif %}
+    {% include 'customer/parts/pager.html' with page=items %}
 </div>
 {% endblock %}

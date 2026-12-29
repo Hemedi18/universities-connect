@@ -225,7 +225,7 @@ msgstr "Taarifa"
 #: business/templates/business/base.html:531
 #: business/templates/business/base.html:601
 msgid "Cart"
-msgstr "Riksho"
+msgstr "Kapu"
 
 #: business/templates/business/base.html:537
 msgid "Select Language"
@@ -281,7 +281,7 @@ msgstr "Oda Zangu"
 
 #: business/templates/business/base.html:646
 msgid "Saved items"
-msgstr "Vitu Vilivyohifadhiwa"
+msgstr "Bidhaa nilizohifadhi"
 
 #: business/templates/business/base.html:647
 msgid "My Account"
@@ -1851,3 +1851,813 @@ msgstr "Una Maswali au Shida?"
 #: users/templates/users/register.html:315
 msgid "Already have an account?"
 msgstr "Tayari una akaunti?"
+
+msgid "6-digit code"
+msgstr "Nambari ya tarakimu 6"
+
+msgid "Add to Cart"
+msgstr "Weka kapuni"
+
+msgid "Added to cart"
+msgstr "Imewekwa kapuni"
+
+msgid "All"
+msgstr "Zote"
+
+msgid "All categories"
+msgstr "Aina zote"
+
+msgid "All products"
+msgstr "Bidhaa zote"
+
+msgid "Appearance"
+msgstr "Mwonekano"
+
+msgid "Ask a question"
+msgstr "Uliza swali"
+
+msgid "Brand"
+msgstr "Chapa"
+
+msgid "Buy now"
+msgstr "Nunua sasa"
+
+msgid "Campus or meeting point"
+msgstr "Chuo au mahali pa kukutana"
+
+msgid "Cancel order"
+msgstr "Ghairi oda"
+
+msgid "Cancel this order?"
+msgstr "Unataka kughairi oda hii?"
+
+msgid "Categories"
+msgstr "Aina za bidhaa"
+
+msgid "Change email"
+msgstr "Badili barua pepe"
+
+msgid "Check the item before paying. Never send money in advance."
+msgstr "Kagua bidhaa kabla ya kulipa. Usitume pesa mapema."
+
+msgid "Checkout"
+msgstr "Kamilisha ununuzi"
+
+msgid "Clear all"
+msgstr "Ondoa zote"
+
+msgid "Company dashboard"
+msgstr "Dashibodi ya kampuni"
+
+msgid "Confirm password"
+msgstr "Rudia nenosiri"
+
+msgid "Contact details"
+msgstr "Mawasiliano yako"
+
+msgid "Contact seller"
+msgstr "Wasiliana na muuzaji"
+
+msgid "Continue shopping"
+msgstr "Endelea kununua"
+
+msgid "Create account"
+msgstr "Fungua akaunti"
+
+msgid "Dark"
+msgstr "Giza"
+
+msgid "Decrease"
+msgstr "Punguza"
+
+msgid "Delivery"
+msgstr "Kuletewa"
+
+msgid "Delivery address"
+msgstr "Anwani ya kuletewa"
+
+msgid "Edit cart"
+msgstr "Hariri kapu"
+
+msgid "Edit profile"
+msgstr "Hariri wasifu"
+
+msgid "Email"
+msgstr "Barua pepe"
+
+msgid "Email and notes (optional)"
+msgstr "Barua pepe na maelezo (si lazima)"
+
+msgid "Emerald"
+msgstr "Kijani"
+
+msgid "Explore Products"
+msgstr "Angalia bidhaa"
+
+msgid "Filters"
+msgstr "Vichujio"
+
+msgid "For you"
+msgstr "Kwa ajili yako"
+
+msgid "Full name"
+msgstr "Jina kamili"
+
+msgid "Gold"
+msgstr "Dhahabu"
+
+msgid "Hide"
+msgstr "Ficha"
+
+msgid "Highest price"
+msgstr "Bei kubwa kwanza"
+
+msgid "How will you get your order?"
+msgstr "Utapokeaje bidhaa zako?"
+
+msgid "Increase"
+msgstr "Ongeza"
+
+msgid "Invoice"
+msgstr "Ankara"
+
+msgid "Item unavailable"
+msgstr "Bidhaa haipatikani"
+
+msgid "Items"
+msgstr "Bidhaa"
+
+msgid "Light"
+msgstr "Angavu"
+
+msgid "Lowest price"
+msgstr "Bei ndogo kwanza"
+
+msgid "Mark all as read"
+msgstr "Weka zote kama zimesomwa"
+
+msgid "Marketplace"
+msgstr "Soko"
+
+msgid "Messages"
+msgstr "Ujumbe"
+
+msgid "Minimum"
+msgstr "Angalau"
+
+msgid "More details"
+msgstr "Maelezo zaidi"
+
+msgid "My orders"
+msgstr "Oda zangu"
+
+msgid "Newest"
+msgstr "Mpya kwanza"
+
+msgid "Next"
+msgstr "Mbele"
+
+msgid "No messages yet"
+msgstr "Huna ujumbe bado"
+
+msgid "No notifications yet"
+msgstr "Huna taarifa bado"
+
+msgid "No orders yet"
+msgstr "Huna oda bado"
+
+msgid "No products found"
+msgstr "Hakuna bidhaa zilizopatikana"
+
+msgid "No saved items yet"
+msgstr "Hujahifadhi bidhaa bado"
+
+msgid "Notifications"
+msgstr "Taarifa"
+
+msgid "Oldest"
+msgstr "Za zamani kwanza"
+
+msgid "Order notes"
+msgstr "Maelezo ya oda"
+
+msgid "Order placed"
+msgstr "Oda imepokelewa"
+
+msgid "Order progress"
+msgstr "Hatua za oda"
+
+msgid "Order summary"
+msgstr "Muhtasari wa oda"
+
+msgid "Page navigation"
+msgstr "Kurasa"
+
+msgid "Pay in cash when you receive your order."
+msgstr "Lipa kwa pesa taslimu ukipokea bidhaa."
+
+msgid "Payment reference"
+msgstr "Kumbukumbu ya malipo"
+
+msgid "Phone number"
+msgstr "Namba ya simu"
+
+msgid "Pickup"
+msgstr "Kuchukua"
+
+msgid "Pink"
+msgstr "Waridi"
+
+msgid "Place order"
+msgstr "Tuma oda"
+
+msgid "Popular"
+msgstr "Maarufu"
+
+msgid "Post"
+msgstr "Tuma"
+
+msgid "Previous"
+msgstr "Nyuma"
+
+msgid "Products"
+msgstr "Bidhaa"
+
+msgid "Profile picture"
+msgstr "Picha ya wasifu"
+
+msgid "Questions"
+msgstr "Maswali"
+
+msgid "Ratings"
+msgstr "Tathmini"
+
+msgid "Register company"
+msgstr "Sajili kampuni"
+
+msgid "Related products"
+msgstr "Bidhaa zinazofanana"
+
+msgid "Remove"
+msgstr "Ondoa"
+
+msgid "Remove all items from your cart?"
+msgstr "Ondoa bidhaa zote kwenye kapu?"
+
+msgid "Removed from saved items"
+msgstr "Imeondolewa kwenye ulizohifadhi"
+
+msgid "Resend code"
+msgstr "Tuma tena nambari"
+
+msgid "Reset"
+msgstr "Anza upya"
+
+msgid "Sale"
+msgstr "Punguzo"
+
+msgid "Sales orders"
+msgstr "Oda za mauzo"
+
+msgid "Save"
+msgstr "Hifadhi"
+
+msgid "Save changes"
+msgstr "Hifadhi mabadiliko"
+
+msgid "Saved"
+msgstr "Hifadhi"
+
+msgid "Search products or locations"
+msgstr "Tafuta bidhaa au maeneo"
+
+msgid "Seller"
+msgstr "Muuzaji"
+
+msgid "Seller tools"
+msgstr "Zana za muuzaji"
+
+msgid "Send inquiry"
+msgstr "Ulizia bidhaa"
+
+msgid "Shipping"
+msgstr "Usafirishaji"
+
+msgid "Show"
+msgstr "Onyesha"
+
+msgid "Show all products"
+msgstr "Onyesha bidhaa zote"
+
+msgid "Show results"
+msgstr "Onyesha matokeo"
+
+msgid "Sign in"
+msgstr "Ingia"
+
+msgid "Sign out"
+msgstr "Toka"
+
+msgid "Sign out?"
+msgstr "Utoke kwenye akaunti?"
+
+msgid "Something went wrong. Try again."
+msgstr "Imeshindikana. Jaribu tena."
+
+msgid "Sort"
+msgstr "Panga"
+
+msgid "Sort by"
+msgstr "Panga kwa"
+
+msgid "Specifications"
+msgstr "Sifa za bidhaa"
+
+msgid "Start a conversation directly with a seller from any product page!"
+msgstr "Fungua bidhaa na ubonyeze “Ulizia bidhaa” ili kuzungumza na muuzaji."
+
+msgid "Submit reference"
+msgstr "Tuma kumbukumbu"
+
+msgid "Subtotal"
+msgstr "Jumla ya bidhaa"
+
+msgid "Support"
+msgstr "Msaada"
+
+msgid "Tap the heart on a product to find it here."
+msgstr "Gusa moyo kwenye bidhaa ili uipate hapa."
+
+msgid "Tax"
+msgstr "Kodi"
+
+msgid "This week"
+msgstr "Wiki hii"
+
+msgid "Total"
+msgstr "Jumla"
+
+msgid "Track order"
+msgstr "Fuatilia oda"
+
+msgid "Unavailable"
+msgstr "Haipo"
+
+msgid "Username or email"
+msgstr "Jina la mtumiaji au barua pepe"
+
+msgid "Verify email"
+msgstr "Thibitisha barua pepe"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "View Cart"
+msgstr "Fungua kapu"
+
+msgid "We will email you a verification code."
+msgstr "Tutakutumia nambari ya uthibitisho kwa barua pepe."
+
+msgid "You"
+msgstr "Wewe"
+
+msgid "Your cart is empty"
+msgstr "Kapu lako halina bidhaa"
+
+msgid "in stock"
+msgstr "zilizopo"
+
+msgid "items"
+msgstr "bidhaa"
+
+msgid "results"
+msgstr "matokeo"
+
+msgid "Confirmed"
+msgstr "Imethibitishwa"
+
+msgid "Placed"
+msgstr "Imetumwa"
+
+msgid "Ready"
+msgstr "Tayari"
+
+msgid "Ready for Pickup"
+msgstr "Tayari kuchukuliwa"
+
+msgid "Shipped"
+msgstr "Imesafirishwa"
+
+msgid "Pending"
+msgstr "Inasubiri"
+
+msgid "Processing"
+msgstr "Inaandaliwa"
+
+msgid "Completed"
+msgstr "Imekamilika"
+
+msgid "Cancelled"
+msgstr "Imeghairiwa"
+
+msgid "Paid"
+msgstr "Imelipwa"
+
+msgid "Awaiting Confirmation"
+msgstr "Inasubiri uthibitisho"
+
+msgid "Failed"
+msgstr "Imeshindikana"
+
+msgid "Refunded"
+msgstr "Pesa zimerudishwa"
+
+msgid "Pay at Meetup"
+msgstr "Lipa mkikutana"
+
+msgid "Mobile Money"
+msgstr "Pesa kwa simu"
+
+msgid "Bank Transfer"
+msgstr "Uhamisho wa benki"
+
+msgid "First name"
+msgstr "Jina la kwanza"
+
+msgid "Last name"
+msgstr "Jina la mwisho"
+
+msgid "Graduation year"
+msgstr "Mwaka wa kuhitimu"
+
+msgid "Major"
+msgstr "Fani"
+
+msgid "Instagram handle"
+msgstr "Jina la Instagram"
+
+msgid "Linkedin url"
+msgstr "Kiungo cha LinkedIn"
+
+msgid "Enter a campus or meetup location."
+msgstr "Weka chuo au mahali pa kukutana."
+
+msgid "Enter a delivery address."
+msgstr "Weka anwani ya kuletewa."
+
+msgid "Item removed from cart."
+msgstr "Bidhaa imeondolewa kwenye kapu."
+
+msgid "Cart cleared."
+msgstr "Kapu limeondolewa bidhaa zote."
+
+msgid "This item is out of stock."
+msgstr "Bidhaa hii imekwisha."
+
+msgid "Only %(count)s in stock."
+msgstr "Zimebaki %(count)s pekee."
+
+msgid "Item saved"
+msgstr "Imehifadhiwa"
+
+msgid "Active"
+msgstr "Zinazouzwa"
+
+msgid "Add another link"
+msgstr "Ongeza kiungo kingine"
+
+msgid "Add from a link"
+msgstr "Ongeza kwa kiungo"
+
+msgid "Add your first product"
+msgstr "Ongeza bidhaa yako ya kwanza"
+
+msgid "Address"
+msgstr "Anwani"
+
+msgid "All listings"
+msgstr "Bidhaa zote"
+
+msgid "Analytics and storage"
+msgstr "Takwimu na hifadhi"
+
+msgid "Apply"
+msgstr "Tumia"
+
+msgid "Area"
+msgstr "Eneo"
+
+msgid "Buyer or order number"
+msgstr "Mnunuzi au namba ya oda"
+
+msgid "Buyers"
+msgstr "Wanunuzi"
+
+msgid "Change plan"
+msgstr "Badili kifurushi"
+
+msgid "Change storage plan?"
+msgstr "Badili kifurushi cha hifadhi?"
+
+msgid "Choose a location"
+msgstr "Chagua eneo"
+
+msgid "Choose files or drop them here"
+msgstr "Chagua faili au ziburuze hapa"
+
+msgid "Click rate"
+msgstr "Asilimia ya mibofyo"
+
+msgid "Clicks"
+msgstr "Mibofyo"
+
+msgid "Closes"
+msgstr "Muda wa kufunga"
+
+msgid "Company name"
+msgstr "Jina la kampuni"
+
+msgid "Confirm payment received"
+msgstr "Thibitisha kupokea malipo"
+
+msgid "Confirm payment received?"
+msgstr "Umepokea malipo?"
+
+msgid "Discount, SKU and shipping"
+msgstr "Punguzo, SKU na usafirishaji"
+
+msgid "District"
+msgstr "Wilaya"
+
+msgid "Edit company"
+msgstr "Hariri kampuni"
+
+msgid "Edit product"
+msgstr "Hariri bidhaa"
+
+msgid "Filter by listing date"
+msgstr "Chuja kwa tarehe ya kuweka bidhaa"
+
+msgid "From"
+msgstr "Kuanzia"
+
+msgid "Location unavailable. Enter the area manually."
+msgstr "Eneo halijapatikana. Andika jina la eneo."
+
+msgid "Logo"
+msgstr "Nembo"
+
+msgid "Low stock"
+msgstr "Zinazokaribia kuisha"
+
+msgid "Manage"
+msgstr "Simamia"
+
+msgid "Media link"
+msgstr "Kiungo cha picha au video"
+
+msgid "Meeting point"
+msgstr "Mahali pa kukutana"
+
+msgid "Most viewed"
+msgstr "Zilizotazamwa zaidi"
+
+msgid "My purchases"
+msgstr "Manunuzi yangu"
+
+msgid "No matching orders"
+msgstr "Hakuna oda zinazolingana"
+
+msgid "Open"
+msgstr "Zinazoendelea"
+
+msgid "Open orders"
+msgstr "Oda zinazoendelea"
+
+msgid "Opening hours and links"
+msgstr "Saa za kazi na viungo"
+
+msgid "Opens"
+msgstr "Muda wa kufungua"
+
+msgid "Order status"
+msgstr "Hali ya oda"
+
+msgid "Orders"
+msgstr "Oda"
+
+msgid "Original price"
+msgstr "Bei ya awali"
+
+msgid "Overview"
+msgstr "Muhtasari"
+
+msgid "Payment"
+msgstr "Malipo"
+
+msgid "Photos"
+msgstr "Picha"
+
+msgid "Photos and video"
+msgstr "Picha na video"
+
+msgid "Pick on map"
+msgstr "Chagua kwenye ramani"
+
+msgid "Pin"
+msgstr "Bandika"
+
+msgid "Preferred contact"
+msgstr "Njia ya mawasiliano"
+
+msgid "Product name"
+msgstr "Jina la bidhaa"
+
+msgid "Product or SKU"
+msgstr "Bidhaa au SKU"
+
+msgid "Publish product"
+msgstr "Weka bidhaa sokoni"
+
+msgid "Read messages"
+msgstr "Ujumbe uliosomwa"
+
+msgid "Region"
+msgstr "Mkoa"
+
+msgid "Retry loading districts"
+msgstr "Jaribu kupakia wilaya tena"
+
+msgid "Save status"
+msgstr "Hifadhi hali ya oda"
+
+msgid "Save this location"
+msgstr "Hifadhi eneo hili"
+
+msgid "Saved locations"
+msgstr "Maeneo yaliyohifadhiwa"
+
+msgid "Search places"
+msgstr "Tafuta eneo"
+
+msgid "Sold"
+msgstr "Zilizouzwa"
+
+msgid "Storage"
+msgstr "Hifadhi"
+
+msgid "This order has multiple sellers. Update your items individually."
+msgstr "Oda hii ina wauzaji zaidi ya mmoja. Sasisha kila bidhaa yako kivyake."
+
+msgid "To"
+msgstr "Hadi"
+
+msgid "Unpin"
+msgstr "Bandua"
+
+msgid "Up to six files. Your first photo is the cover."
+msgstr "Weka hadi faili sita. Picha ya kwanza itaonekana kwenye orodha."
+
+msgid "Update item"
+msgstr "Sasisha bidhaa"
+
+msgid "Use GPS"
+msgstr "Tumia GPS"
+
+msgid "Use as default"
+msgstr "Tumia kama eneo la kawaida"
+
+msgid "Use this location"
+msgstr "Tumia eneo hili"
+
+msgid "View sales history"
+msgstr "Angalia historia ya mauzo"
+
+msgid "View shop"
+msgstr "Angalia duka"
+
+msgid "Views"
+msgstr "Mitazamo"
+
+msgid "Views by category"
+msgstr "Mitazamo kwa aina ya bidhaa"
+
+msgid "Website"
+msgstr "Tovuti"
+
+msgid "What are you selling?"
+msgstr "Unauza nini?"
+
+msgid "You can add up to six files."
+msgstr "Unaweza kuweka hadi faili sita."
+
+msgid "Your items"
+msgstr "Bidhaa zako"
+
+msgid "Your subtotal"
+msgstr "Jumla ya bidhaa zako"
+
+msgid "month"
+msgstr "mwezi"
+
+msgid "views"
+msgstr "mitazamo"
+
+msgid "Enter a positive price."
+msgstr "Weka bei sahihi."
+
+msgid "Enter at least one unit."
+msgstr "Weka angalau bidhaa moja."
+
+msgid "Add at least one product photo."
+msgstr "Weka angalau picha moja ya bidhaa."
+
+msgid "Item posted successfully."
+msgstr "Bidhaa imewekwa sokoni."
+
+msgid "Item updated."
+msgstr "Bidhaa imesasishwa."
+
+msgid "Add your phone number before selling."
+msgstr "Ongeza namba yako ya simu kabla ya kuuza."
+
+msgid "Could not import the media link. Check the URL and try again."
+msgstr "Imeshindikana kupakia faili. Hakiki kiungo na ujaribu tena."
+
+msgid "End date must follow start date."
+msgstr "Tarehe ya mwisho isiwe kabla ya tarehe ya kuanza."
+
+msgid "Generated automatically"
+msgstr "Itatengenezwa yenyewe"
+
+msgid "Describe the item and its condition"
+msgstr "Eleza bidhaa na hali yake"
+
+msgid "Print"
+msgstr "Chapisha"
+
+msgid "Bill to"
+msgstr "Ankara ya"
+
+msgid "Unit price"
+msgstr "Bei ya kila moja"
+
+msgid "Follow"
+msgstr "Fuata"
+
+msgid "Unfollow"
+msgstr "Acha kufuata"
+
+msgid "Followers"
+msgstr "Wafuasi"
+
+msgid "Reviews"
+msgstr "Maoni"
+
+msgid "Your rating"
+msgstr "Tathmini yako"
+
+msgid "Your review"
+msgstr "Maoni yako"
+
+msgid "Highest rating"
+msgstr "Tathmini nzuri kwanza"
+
+msgid "Lowest rating"
+msgstr "Tathmini ndogo kwanza"
+
+msgid "Report shop"
+msgstr "Ripoti duka"
+
+msgid "Search this shop"
+msgstr "Tafuta dukani hapa"
+
+msgid "Pinned"
+msgstr "Zilizobandikwa"
+
+msgid "Delete this review?"
+msgstr "Futa maoni haya?"
+
+msgid "Reason"
+msgstr "Sababu"
+
+msgid "Details"
+msgstr "Maelezo"
+
+msgid "Send report"
+msgstr "Tuma ripoti"
+
+msgid "Closed"
+msgstr "Imefungwa"
+
+msgid "In-app Chat"
+msgstr "Ujumbe ndani ya programu"
+
+msgid "University Email"
+msgstr "Barua pepe ya chuo"
+
+msgid "Phone Number"
+msgstr "Namba ya simu"
+
+msgid "Used"
+msgstr "Imetumika"

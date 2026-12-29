@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 
 from business.models import Item
 from tancoin.models import ExchangeRate
@@ -36,7 +37,6 @@ def _normalize_cart(raw):
 
 def get_cart(session):
     cart = _normalize_cart(session.get("cart"))
-    session["cart"] = cart
     return cart
 
 
@@ -57,8 +57,10 @@ def add_item(session, item_id, quantity=1):
     item = get_object_or_404(Item, pk=item_id, status="active")
     current = cart.get(key, 0)
     new_qty = min(current + quantity, max(item.stock_quantity, 0) or quantity)
-    if item.stock_quantity <= 0:
-        return False, "This item is out of stock."
+    if item.stock_quantity < max(1, item.minimum_order_quantity):
+        return False, _("This item is out of stock.")
+    if current >= item.stock_quantity:
+        return False, _("Only %(count)s in stock.") % {"count": item.stock_quantity}
     if new_qty < item.minimum_order_quantity and current == 0:
         new_qty = min(item.minimum_order_quantity, item.stock_quantity)
     cart[key] = new_qty
@@ -76,7 +78,7 @@ def update_item(session, item_id, quantity):
         save_cart(session, cart)
         return True, None
     if quantity > item.stock_quantity:
-        return False, f"Only {item.stock_quantity} in stock."
+        return False, _("Only %(count)s in stock.") % {"count": item.stock_quantity}
     if quantity < item.minimum_order_quantity:
         return False, f"Minimum order quantity is {item.minimum_order_quantity}."
     cart[key] = quantity
@@ -130,7 +132,9 @@ def get_cart_lines(session):
             }
         )
         subtotal += line_total
-        cart[key] = qty
+        if cart[key] != qty:
+            cart[key] = qty
+            stale = True
 
     if stale:
         save_cart(session, cart)

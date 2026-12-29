@@ -3,6 +3,9 @@ const staticCacheName = "u-connect-v5";
 const coreAssets = [
     "/offline/",
     '{% static "css/style.css" %}',
+    '{% static "customer/shop.css" %}',
+    '{% static "customer/shop.js" %}',
+    '{% static "customer/icons.svg" %}',
     '{% static "css/shop.css" %}',
     '{% static "css/ae.css" %}',
     '{% static "css/checkout-flow.css" %}',

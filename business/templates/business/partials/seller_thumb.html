@@ -1,0 +1,2 @@
+{% load storefront %}
+<span class="thumb">{% if item.image %}<img src="{{ item.image.url }}" loading="lazy" alt="">{% else %}{% icon 'box' %}{% endif %}</span>

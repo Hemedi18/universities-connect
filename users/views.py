@@ -7,34 +7,16 @@ from django.contrib import messages
 from .forms import UserUpdateForm, ProfileUpdateForm, CustomUserCreationForm
 from business.models import Item
 from customer.models import Order
+from customer.saved import merge_guest_saves
+from django.utils.http import url_has_allowed_host_and_scheme
 
 # Create your views here.
 
 
 @login_required
 def home(request):
-    # This is the main account dashboard
-    active_listings = Item.objects.filter(
-        seller=request.user, status="active"
-    ).order_by("-created_at")
-    sold_history = Item.objects.filter(seller=request.user, status="sold").order_by(
-        "-created_at"
-    )
-    my_orders = Order.objects.filter(buyer=request.user).prefetch_related("items")[:10]
-    my_purchases = Item.objects.filter(buyer=request.user).order_by("-created_at")[:10]
-    # Ensure profile exists before accessing watchlist
-    watchlist_items = (
-        request.user.profile.watchlist.all() if hasattr(request.user, "profile") else []
-    )
-
-    context = {
-        "active_listings": active_listings,
-        "sold_history": sold_history,
-        "my_orders": my_orders,
-        "my_purchases": my_purchases,
-        "watchlist_items": watchlist_items,
-    }
-    return render(request, "users/home.html", context)
+    recent = Order.objects.filter(buyer=request.user).prefetch_related("items").order_by("-created_at")[:3]
+    return render(request, "users/home.html", {"my_orders": recent})
 
 
 @login_required
@@ -85,6 +67,13 @@ from .utils_otp import send_otp_email
 from django.shortcuts import get_object_or_404
 
 
+def _next_page(request):
+    url = request.POST.get("next") or request.GET.get("next")
+    if url_has_allowed_host_and_scheme(url, {request.get_host()}, require_https=request.is_secure()):
+        return url
+    return ""
+
+
 def register_user(request):
     if request.method == "POST":
         form = CustomUserCreationForm(request.POST)
@@ -102,6 +91,7 @@ def register_user(request):
             )
 
             # Store in session for the verification page
+            request.session["otp_next"] = _next_page(request)
             request.session["otp_verify_user_id"] = user.id
             request.session["otp_verify_email"] = user.email
 
@@ -151,11 +141,12 @@ def verify_registration_otp(request):
 
                     # Auto login
                     login(request, user)
+                    merge_guest_saves(request, user)
                     messages.success(
                         request,
                         f"Hongera {user.username}! Barua pepe yako imethibitishwa kikamilifu.",
                     )
-                    return redirect("customer:home")
+                    return redirect(request.session.pop("otp_next", "") or "customer:home")
                 else:
                     form.add_error("otp_code", msg)
     else:
@@ -215,6 +206,7 @@ def login_user(request):
                 purpose="registration",
                 username=candidate.username,
             )
+            request.session["otp_next"] = _next_page(request)
             request.session["otp_verify_user_id"] = candidate.id
             request.session["otp_verify_email"] = candidate.email
             messages.warning(
@@ -232,9 +224,11 @@ def login_user(request):
         if form.is_valid():
             user = form.get_user()
             login(request, user)
+            merge_guest_saves(request, user)
             messages.success(request, f"Karibu tena, {user.username}!")
-            if "next" in request.POST:
-                return redirect(request.POST.get("next"))
+            next_url = _next_page(request)
+            if next_url:
+                return redirect(next_url)
 
             # Redirect business users to dashboard, others to home
             if hasattr(user, "company_profile"):

@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction
 from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -356,61 +356,66 @@ def send_new_item_notification(sender, instance, created, **kwargs):
     """
     Signal to send email notification to company followers when a new item is posted.
     """
-    if created and instance.company:
-        followers = instance.company.followers.all()
+    if created and instance.company_id:
+        # A failed photo validation rolls back the listing and its notifications.
+        transaction.on_commit(lambda: _notify_followers(instance))
 
-        # Create in-app notifications
-        notifications_to_create = []
-        for user in followers:
-            notifications_to_create.append(
-                Notification(
-                    recipient=user,
-                    message=f"New from {instance.company.name}: {instance.title}",
-                    link=f"/item/{instance.id}/",
-                )
+
+def _notify_followers(instance):
+    followers = instance.company.followers.all()
+
+    # Create in-app notifications
+    notifications_to_create = []
+    for user in followers:
+        notifications_to_create.append(
+            Notification(
+                recipient=user,
+                message=f"New from {instance.company.name}: {instance.title}",
+                link=f"/item/{instance.id}/",
             )
-        Notification.objects.bulk_create(notifications_to_create)
+        )
+    Notification.objects.bulk_create(notifications_to_create)
 
-        recipient_list = [user.email for user in followers if user.email]
+    recipient_list = [user.email for user in followers if user.email]
 
-        if recipient_list:
-            subject = f"Bidhaa Mpya: {instance.company.name} - {instance.title}"
-            base_url = getattr(settings, "SITE_URL", "https://uconnect.edusphere.co.tz")
-            item_url = f"{base_url}/item/{instance.id}/"
+    if recipient_list:
+        subject = f"Bidhaa Mpya: {instance.company.name} - {instance.title}"
+        base_url = getattr(settings, "SITE_URL", "https://uconnect.edusphere.co.tz")
+        item_url = f"{base_url}/item/{instance.id}/"
 
-            plain_message = (
-                f"Habari,\n\n"
-                f"{instance.company.name} amechapisha bidhaa mpya: {instance.title}.\n\n"
-                f"Bei: TZS {instance.price}\n\n"
-                f"Tazama bidhaa hapa: {item_url}\n\n"
-                f"U-Connect Marketplace\nhttps://uconnect.edusphere.co.tz"
-            )
+        plain_message = (
+            f"Habari,\n\n"
+            f"{instance.company.name} amechapisha bidhaa mpya: {instance.title}.\n\n"
+            f"Bei: TZS {instance.price}\n\n"
+            f"Tazama bidhaa hapa: {item_url}\n\n"
+            f"U-Connect Marketplace\nhttps://uconnect.edusphere.co.tz"
+        )
 
-            from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "U-Connect <updates@uconnect.edusphere.co.tz>")
+        from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "U-Connect <updates@uconnect.edusphere.co.tz>")
 
+        try:
+            html_content = render_to_string("emails/new_product_email.html", {
+                "subject": subject,
+                "item": instance,
+                "item_url": item_url,
+                "site_url": base_url,
+            })
+        except Exception:
+            html_content = None
+
+        for email in recipient_list:
             try:
-                html_content = render_to_string("emails/new_product_email.html", {
-                    "subject": subject,
-                    "item": instance,
-                    "item_url": item_url,
-                    "site_url": base_url,
-                })
+                msg = EmailMultiAlternatives(
+                    subject=subject,
+                    body=plain_message,
+                    from_email=from_email,
+                    to=[email],
+                )
+                if html_content:
+                    msg.attach_alternative(html_content, "text/html")
+                msg.send(fail_silently=True)
             except Exception:
-                html_content = None
-
-            for email in recipient_list:
-                try:
-                    msg = EmailMultiAlternatives(
-                        subject=subject,
-                        body=plain_message,
-                        from_email=from_email,
-                        to=[email],
-                    )
-                    if html_content:
-                        msg.attach_alternative(html_content, "text/html")
-                    msg.send(fail_silently=True)
-                except Exception:
-                    pass
+                pass
 
 
 class Comment(models.Model):

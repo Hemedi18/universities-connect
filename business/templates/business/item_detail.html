@@ -1,711 +1,102 @@
-{% extends 'business/base.html' %}
-{% load static %}
-{% load money_tags %}
-{% load i18n %}
-
+{% extends "customer/base.html" %}
+{% load storefront i18n money_tags %}
 {% block title %}{{ item.title }} · U-Connect{% endblock %}
-
 {% block extra_head %}
-<meta property="og:type" content="product">
 <meta property="og:title" content="{{ item.title }}">
 <meta property="og:description" content="{{ price_label }} · {{ item.description|striptags|truncatechars:140 }}">
-<meta property="og:url" content="{% if request.is_secure or 'ngrok' in request.get_host %}https{% else %}{{ request.scheme }}{% endif %}://{{ request.get_host }}{{ request.path }}">
-{% if item.image %}
-<meta property="og:image" content="{% if 'ngrok' in request.get_host %}https{% else %}{{ request.scheme }}{% endif %}://{{ request.get_host }}{{ item.image.url }}">
-{% endif %}
+{% if item_image_url %}<meta property="og:image" content="{{ item_image_url }}">{% endif %}
 {% endblock %}
-
-{% block body_class %}pdp-theme store-theme{% endblock %}
-{% block main_class %}p-0{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/theme-cyber-store.css' %}?v=15">
-{% endblock %}
-
 {% block content %}
-<div class="uc-pdp-container">
-
-    {# ================================================================= #}
-    {# 1. TOP SUB-NAV BAR (Under Masthead)                               #}
-    {# ================================================================= #}
-    <div class="uc-subnav">
-        <div class="uc-subnav-left">
-            <a href="{% url 'customer:home' %}?view=shop" class="uc-all-cats-btn">
-                <i class="bi bi-list"></i>
-                <span>{% trans "All Categories" %}</span>
-                <i class="bi bi-chevron-down" style="font-size:0.7rem;"></i>
-            </a>
-            <a href="{% url 'customer:home' %}" class="uc-subnav-link">{% trans "Home" %}</a>
-            <a href="{% url 'customer:home' %}?filter=new" class="uc-subnav-link">{% trans "New Arrivals" %}</a>
-            <a href="{% url 'customer:home' %}?filter=bestseller" class="uc-subnav-link">{% trans "Featured" %}</a>
-            <a href="{% url 'customer:home' %}?view=shop" class="uc-subnav-link active">{% trans "Shop" %}</a>
-            <a href="{% url 'customer:about' %}" class="uc-subnav-link">{% trans "About" %}</a>
-            <a href="{% url 'customer:contact' %}" class="uc-subnav-link">{% trans "Contact" %}</a>
-            <a href="{% url 'customer:documentation' %}" class="uc-subnav-link">{% trans "Help / Docs" %}</a>
-        </div>
-        <div class="uc-subnav-trust">
-            <i class="bi bi-shield-check"></i>
-            <span>{% trans "Secure Shopping | Trusted Sellers | Campus Community" %}</span>
-        </div>
-    </div>
-
-    {# ================================================================= #}
-    {# 2. BREADCRUMBS                                                    #}
-    {# ================================================================= #}
-    <nav class="uc-breadcrumb" aria-label="breadcrumb">
-        <a href="{% url 'customer:home' %}"><i class="bi bi-house-door-fill"></i></a>
-        <span>&rsaquo;</span>
-        {% if item.category_obj %}
-        <a href="{% url 'customer:home' %}?category={{ item.category_obj.slug }}&view=shop">{{ item.category_obj.name }}</a>
-        <span>&rsaquo;</span>
-        {% endif %}
-        <span class="uc-current-crumb">{{ item.title|truncatechars:45 }}</span>
-    </nav>
-
-    {# ================================================================= #}
-    {# 3. THREE-COLUMN PDP SHOWCASE GRID                                 #}
-    {# ================================================================= #}
-    <div class="uc-pdp-layout">
-
-        {# COLUMN 1: GALLERY #}
-        <div class="uc-pdp-gallery">
-            <div class="uc-pdp-main-box" id="pdpMainBox">
-                {% if discount_pct %}
-                <span class="uc-pdp-badge-discount">-{{ discount_pct }}%</span>
-                {% elif item.compare_at_price and item.compare_at_price > item.price %}
-                <span class="uc-pdp-badge-discount">{% trans "Sale" %}</span>
-                {% endif %}
-
-                <button type="button" class="uc-card-heart js-wishlist-btn" data-item-id="{{ item.id }}" title="{% trans 'Wishlist' %}" aria-label="{% trans 'Wishlist' %}">
-                    <i class="bi bi-heart"></i>
-                </button>
-
-                {% if gallery_images|length > 1 or item.image2 or item.image3 %}
-                <button type="button" class="uc-pdp-arrow uc-pdp-arrow-prev" id="pdpGalleryPrev" aria-label="{% trans 'Previous image' %}">
-                    <i class="bi bi-chevron-left"></i>
-                </button>
-                <button type="button" class="uc-pdp-arrow uc-pdp-arrow-next" id="pdpGalleryNext" aria-label="{% trans 'Next image' %}">
-                    <i class="bi bi-chevron-right"></i>
-                </button>
-                {% endif %}
-
-                {% if item.image %}
-                <img id="pdpMainImg" src="{{ item.image.url }}" alt="{{ item.title }}" loading="eager">
-                {% else %}
-                <div class="uc-img-empty"><i class="bi bi-image" style="font-size:3rem;"></i></div>
-                {% endif %}
-            </div>
-
-            {# Thumbnails Strip - Only rendered if multiple authentic images exist #}
-            {% if gallery_images|length > 1 or item.image2 or item.image3 %}
-            <div class="uc-pdp-thumbs" id="pdpThumbs">
-                {% if item.image %}
-                <button type="button" class="uc-pdp-thumb-item active" data-src="{{ item.image.url }}">
-                    <img src="{{ item.image.url }}" alt="{{ item.title }}">
-                </button>
-                {% endif %}
-                {% if item.image2 %}
-                <button type="button" class="uc-pdp-thumb-item" data-src="{{ item.image2.url }}">
-                    <img src="{{ item.image2.url }}" alt="{{ item.title }} 2">
-                </button>
-                {% endif %}
-                {% if item.image3 %}
-                <button type="button" class="uc-pdp-thumb-item" data-src="{{ item.image3.url }}">
-                    <img src="{{ item.image3.url }}" alt="{{ item.title }} 3">
-                </button>
-                {% endif %}
-                {% for media in gallery_images %}
-                {% if media.file.url != item.image.url and media.file.url != item.image2.url and media.file.url != item.image3.url %}
-                <button type="button" class="uc-pdp-thumb-item" data-src="{{ media.file.url }}">
-                    <img src="{{ media.file.url }}" alt="{{ item.title }}">
-                </button>
-                {% endif %}
-                {% endfor %}
-            </div>
-            {% endif %}
-        </div>
-
-        {# COLUMN 2: CENTER INFORMATION & SPECS #}
-        <div class="uc-pdp-center">
-            {% if item.stock_quantity > 0 and item.status == 'active' %}
-            <span class="uc-pdp-stock-badge">{% trans "In Stock" %}</span>
-            {% else %}
-            <span class="uc-pdp-stock-badge uc-stock-out">{% trans "Out of Stock" %}</span>
-            {% endif %}
-
-            <h1 class="uc-pdp-title">{{ item.title }}</h1>
-
-            <div class="uc-pdp-reviews-row">
-                {% if review_count %}
-                <i class="bi bi-star-fill text-warning"></i>
-                <strong class="text-white">{{ avg_rating }}</strong>
-                <span class="text-muted">({{ review_count }} {% trans "reviews" %})</span>
-                <a href="#pdpTabReviews" class="uc-reviews-link" onclick="switchPdpTab('reviews')">{% trans "View reviews" %} &rsaquo;</a>
-                {% else %}
-                <span class="text-muted" style="font-size:0.82rem;"><i class="bi bi-star text-muted"></i> {% trans "No reviews yet" %}</span>
-                {% endif %}
-            </div>
-
-            <div class="uc-pdp-price-hero">
-                <span class="uc-pdp-current-price">{{ item.price|tsh }}</span>
-                {% if item.compare_at_price and item.compare_at_price > item.price %}
-                <span class="uc-pdp-old-price">{{ item.compare_at_price|tsh }}</span>
-                <span class="uc-badge-tag uc-tag-sale">Sale</span>
-                {% endif %}
-            </div>
-
-            {% if item.description %}
-            <p class="uc-pdp-desc-intro">
-                {{ item.description|striptags|truncatewords:28 }}
-            </p>
-            {% endif %}
-
-            {# Unified Specifications Card matching mockup (media_1792780600478.jpg) with authentic database attributes only #}
-            {% if item_attrs or item.condition or item.company %}
-            <div class="uc-specs-box">
-                {% if item.company %}
-                <div class="uc-spec-item">
-                    <i class="bi bi-laptop uc-spec-icon"></i>
-                    <div class="uc-spec-info">
-                        <span class="uc-spec-label">{% trans "Brand" %}</span>
-                        <span class="uc-spec-val">{{ item.company.name }}</span>
-                    </div>
-                </div>
-                {% endif %}
-
-                {% for attr in item_attrs %}
-                <div class="uc-spec-item" title="{{ attr.attribute.name }}: {{ attr.value }}">
-                    {% if 'processor' in attr.attribute.name|lower or 'cpu' in attr.attribute.name|lower %}
-                    <i class="bi bi-cpu uc-spec-icon"></i>
-                    {% elif 'ram' in attr.attribute.name|lower or 'memory' in attr.attribute.name|lower %}
-                    <i class="bi bi-memory uc-spec-icon"></i>
-                    {% elif 'screen' in attr.attribute.name|lower or 'display' in attr.attribute.name|lower %}
-                    <i class="bi bi-display uc-spec-icon"></i>
-                    {% elif 'storage' in attr.attribute.name|lower or 'ssd' in attr.attribute.name|lower or 'hdd' in attr.attribute.name|lower %}
-                    <i class="bi bi-hdd-network uc-spec-icon"></i>
-                    {% elif 'os' in attr.attribute.name|lower or 'system' in attr.attribute.name|lower %}
-                    <i class="bi bi-windows uc-spec-icon"></i>
-                    {% elif 'gpu' in attr.attribute.name|lower or 'graphic' in attr.attribute.name|lower %}
-                    <i class="bi bi-motherboard uc-spec-icon"></i>
-                    {% elif 'color' in attr.attribute.name|lower or 'colour' in attr.attribute.name|lower %}
-                    <i class="bi bi-palette uc-spec-icon"></i>
-                    {% elif 'model' in attr.attribute.name|lower %}
-                    <i class="bi bi-laptop uc-spec-icon"></i>
-                    {% else %}
-                    <i class="bi bi-tag uc-spec-icon"></i>
-                    {% endif %}
-                    <div class="uc-spec-info">
-                        <span class="uc-spec-label">{{ attr.attribute.name|cut:' (Inches ")'|cut:' (GB/TB)'|cut:' (GB)'|title }}</span>
-                        <span class="uc-spec-val">{{ attr.value|truncatechars:38 }}</span>
-                    </div>
-                </div>
-                {% endfor %}
-
-                {% if item.condition %}
-                <div class="uc-spec-item">
-                    <i class="bi bi-patch-check uc-spec-icon"></i>
-                    <div class="uc-spec-info">
-                        <span class="uc-spec-label">{% trans "Condition" %}</span>
-                        <span class="uc-spec-val">{{ item.get_condition_display|default:item.condition|title }}</span>
-                    </div>
-                </div>
-                {% endif %}
-            </div>
-            {% endif %}
-
-            {# 3 Horizontal Trust Badges (Compact 3-Column on Mobile) #}
-            <div class="uc-pdp-perks-row">
-                <div class="uc-pdp-perk">
-                    <div class="uc-pdp-perk-icon"><i class="bi bi-truck"></i></div>
-                    <div class="uc-pdp-perk-text">
-                        <h6>{% trans "Delivery / Meetup" %}</h6>
-                        <p>{% if item.get_full_location %}{{ item.get_full_location|truncatechars:24 }}{% else %}{% trans "In Person Meetup" %}{% endif %}</p>
-                    </div>
-                </div>
-                <div class="uc-pdp-perk">
-                    <div class="uc-pdp-perk-icon"><i class="bi bi-shield-lock-fill"></i></div>
-                    <div class="uc-pdp-perk-text">
-                        <h6>{% trans "Secure Payment" %}</h6>
-                        <p>{% trans "Cash on Delivery" %}</p>
-                    </div>
-                </div>
-                <div class="uc-pdp-perk">
-                    <div class="uc-pdp-perk-icon"><i class="bi bi-chat-dots-fill"></i></div>
-                    <div class="uc-pdp-perk-text">
-                        <h6>{% trans "Direct Chat" %}</h6>
-                        <p>{% trans "Instant seller chat" %}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {# COLUMN 3: BUY BOX #}
-        <div class="uc-pdp-col-buybox">
-            <div class="uc-pdp-buybox">
-                <div class="uc-buybox-status">
-                    <span class="in-stock"><i class="bi bi-record-fill"></i> {% trans "In Stock" %}</span>
-                    <a href="{% if item.get_google_maps_url %}{{ item.get_google_maps_url }}{% else %}#{% endif %}" target="_blank" rel="noopener" class="check-avail">
-                        <i class="bi bi-geo-alt"></i> {% trans "Check availability" %}
-                    </a>
-                </div>
-
-                <div class="uc-buybox-price">
-                    <strong>{{ item.price|tsh }}</strong>
-                    {% if item.compare_at_price and item.compare_at_price > item.price %}
-                    <span class="strike">{{ item.compare_at_price|tsh }}</span>
-                    <span class="uc-badge-tag uc-tag-sale">Sale</span>
-                    {% endif %}
-                </div>
-
-                {# Quantity Selector #}
-                <div class="uc-qty-row">
-                    <span>{% trans "Quantity" %}:</span>
-                    <div class="uc-stepper">
-                        <button type="button" class="uc-stepper-btn" id="pdxQtyMinus" aria-label="Decrease">&minus;</button>
-                        <input type="number" class="uc-stepper-input" id="pdxQtyInput" value="1" min="1" max="{{ item.stock_quantity|default:99 }}" readonly>
-                        <button type="button" class="uc-stepper-btn" id="pdxQtyPlus" aria-label="Increase">&plus;</button>
-                    </div>
-                </div>
-
-                {# Add to Cart Button #}
-                <button type="button" class="uc-pdp-cart-btn js-add-to-cart" data-item-id="{{ item.id }}" id="pdxAddToCartBtn">
-                    <i class="bi bi-cart3"></i>
-                    <span>{% trans "Add to Cart" %}</span>
-                </button>
-
-                {# Buy Now Button #}
-                <button type="button" class="uc-pdp-buynow-btn" id="pdxBuyNowBtn" data-item-id="{{ item.id }}">
-                    <i class="bi bi-lightning-charge-fill"></i>
-                    <span>{% trans "Buy Now" %}</span>
-                </button>
-
-                {# Seller Box #}
-                <div class="uc-pdp-seller-box">
-                    <div class="uc-seller-left">
-                        <div class="uc-seller-logo">
-                            <i class="bi bi-shop"></i>
-                        </div>
-                        <div class="uc-seller-meta">
-                            <span class="uc-seller-sub">{% trans "Sold by" %}</span>
-                            <h6 class="uc-seller-name">{% if item.company %}{{ item.company.name }}{% elif item.seller.get_full_name %}{{ item.seller.get_full_name }}{% else %}U-Connect Store{% endif %}</h6>
-                        </div>
-                    </div>
-                    <span class="uc-seller-badge"><i class="bi bi-check-circle-fill"></i> {% trans "Verified Seller" %} &rsaquo;</span>
-                </div>
-
-                {# Perks Inside Buybox #}
-                <div class="uc-pdp-buybox-perks">
-                    <div class="uc-pdp-bb-item">
-                        <div class="left">
-                            <i class="bi bi-shield-check icon"></i>
-                            <div>
-                                <div class="perk-title">{% trans "Secure Payments" %}</div>
-                                <div class="perk-sub">{% trans "Your money is protected" %}</div>
-                            </div>
-                        </div>
-                        <i class="bi bi-chevron-right chevron"></i>
-                    </div>
-                    <div class="uc-pdp-bb-item">
-                        <div class="left">
-                            <i class="bi bi-truck icon"></i>
-                            <div>
-                                <div class="perk-title">{% trans "Fast Delivery" %}</div>
-                                <div class="perk-sub">{% trans "Across Dar es Salaam" %}</div>
-                            </div>
-                        </div>
-                        <i class="bi bi-chevron-right chevron"></i>
-                    </div>
-                </div>
-
-                {# Live Chat Button #}
-                {% if user.is_authenticated %}
-                <a href="{{ chat_url }}" class="uc-pdp-chat-btn">
-                    <div class="uc-chat-left">
-                        <i class="bi bi-headset"></i>
-                        <div>
-                            <div class="uc-chat-title">{% trans "Live Chat" %}</div>
-                            <div class="uc-chat-sub">{% trans "Chat with seller" %}</div>
-                        </div>
-                    </div>
-                    <i class="bi bi-chevron-right uc-chat-arrow"></i>
-                </a>
-                {% else %}
-                <a href="{% url 'users:login' %}?next={{ chat_url|urlencode }}" class="uc-pdp-chat-btn">
-                    <div class="uc-chat-left">
-                        <i class="bi bi-headset"></i>
-                        <div>
-                            <div class="uc-chat-title">{% trans "Live Chat" %}</div>
-                            <div class="uc-chat-sub">{% trans "Chat with seller" %}</div>
-                        </div>
-                    </div>
-                    <i class="bi bi-chevron-right uc-chat-arrow"></i>
-                </a>
-                {% endif %}
-            </div>
-        </div>
-
-    </div>
-
-
-    {# ================================================================= #}
-    {# 4. DETAILED TABS SECTION                                          #}
-    {# ================================================================= #}
-    <div class="uc-pdp-tabs-wrapper">
-        <nav class="uc-pdp-tab-nav" aria-label="{% trans 'Product Details' %}">
-            <button type="button" class="uc-pdp-tab-btn active" data-tab="desc">{% trans "Description" %}</button>
-            <button type="button" class="uc-pdp-tab-btn" data-tab="specs">{% trans "Specifications" %}</button>
-            <button type="button" class="uc-pdp-tab-btn" data-tab="reviews">{% trans "Reviews" %} ({{ review_count|default:0 }})</button>
-            <button type="button" class="uc-pdp-tab-btn" data-tab="shipping">{% trans "Shipping & Returns" %}</button>
-        </nav>
-
-        {# TAB 1: DESCRIPTION #}
-        <div class="uc-pdp-tab-content active" id="tabContent-desc">
-            <div class="uc-pdp-desc-grid">
-                <div>
-                    <h3 class="uc-desc-title">{% trans "Product Description" %}</h3>
-                    <div class="uc-desc-text">
-                        {% if item.description %}
-                        {{ item.description|linebreaks }}
-                        {% else %}
-                        <p class="text-muted fst-italic">{% trans "No detailed description provided by the seller." %}</p>
-                        {% endif %}
-                    </div>
-                </div>
-
-                {# Right Side Authentic Information Cards #}
-                <div class="uc-feature-cards">
-                    <div class="uc-feature-box">
-                        <div class="uc-feat-icon"><i class="bi bi-shield-check text-success"></i></div>
-                        <div class="uc-feat-text">
-                            <h6>{% trans "Product Condition" %}</h6>
-                            <p>{{ item.get_condition_display|default:item.condition|title }}</p>
-                        </div>
-                    </div>
-                    {% if item.get_full_location %}
-                    <div class="uc-feature-box">
-                        <div class="uc-feat-icon"><i class="bi bi-geo-alt text-primary"></i></div>
-                        <div class="uc-feat-text">
-                            <h6>{% trans "Location / Meetup" %}</h6>
-                            <p>{{ item.get_full_location }}</p>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% if item.company %}
-                    <div class="uc-feature-box">
-                        <div class="uc-feat-icon"><i class="bi bi-building text-info"></i></div>
-                        <div class="uc-feat-text">
-                            <h6>{% trans "Company / Brand" %}</h6>
-                            <p>{{ item.company.name }}</p>
-                        </div>
-                    </div>
-                    {% endif %}
-                    <div class="uc-feature-box">
-                        <div class="uc-feat-icon"><i class="bi bi-box-seam text-warning"></i></div>
-                        <div class="uc-feat-text">
-                            <h6>{% trans "Availability" %}</h6>
-                            <p>{{ item.stock_quantity }} {% trans "units available" %}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {# TAB 2: SPECIFICATIONS #}
-        <div class="uc-pdp-tab-content" id="tabContent-specs">
-            <h3 class="uc-desc-title">{% trans "Technical Specifications" %}</h3>
-            <div class="table-responsive">
-                <table class="table table-dark table-striped table-bordered" style="background:#09101d;border-color:rgba(255,255,255,0.08);">
-                    <tbody>
-                        <tr>
-                            <th style="width:30%;color:#94a3b8;">{% trans "Product Name" %}</th>
-                            <td>{{ item.title }}</td>
-                        </tr>
-                        {% if item.category_obj or item.category %}
-                        <tr>
-                            <th style="color:#94a3b8;">{% trans "Category" %}</th>
-                            <td>{{ item.category_obj.name|default:item.category }}</td>
-                        </tr>
-                        {% endif %}
-                        {% if item.condition %}
-                        <tr>
-                            <th style="color:#94a3b8;">{% trans "Condition" %}</th>
-                            <td>{{ item.get_condition_display|default:item.condition|title }}</td>
-                        </tr>
-                        {% endif %}
-                        {% if item.company %}
-                        <tr>
-                            <th style="color:#94a3b8;">{% trans "Brand / Store" %}</th>
-                            <td>{{ item.company.name }}</td>
-                        </tr>
-                        {% endif %}
-                        {% if item.sku %}
-                        <tr>
-                            <th style="color:#94a3b8;">SKU / Product ID</th>
-                            <td>{{ item.sku }}</td>
-                        </tr>
-                        {% endif %}
-                        {% if item.stock_quantity is not None %}
-                        <tr>
-                            <th style="color:#94a3b8;">{% trans "Stock Quantity" %}</th>
-                            <td>{{ item.stock_quantity }}</td>
-                        </tr>
-                        {% endif %}
-                        {% if item.shipping_weight %}
-                        <tr>
-                            <th style="color:#94a3b8;">{% trans "Weight" %}</th>
-                            <td>{{ item.shipping_weight }} kg</td>
-                        </tr>
-                        {% endif %}
-                        {% if item.shipping_dimensions %}
-                        <tr>
-                            <th style="color:#94a3b8;">{% trans "Dimensions" %}</th>
-                            <td>{{ item.shipping_dimensions }}</td>
-                        </tr>
-                        {% endif %}
-                        {% if item.get_full_location %}
-                        <tr>
-                            <th style="color:#94a3b8;">{% trans "Location" %}</th>
-                            <td>{{ item.get_full_location }}</td>
-                        </tr>
-                        {% endif %}
-                        {% for attr in item_attrs %}
-                        <tr>
-                            <th style="color:#94a3b8;">{{ attr.attribute.name }}</th>
-                            <td>{{ attr.value }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        {# TAB 3: REVIEWS #}
-        <div class="uc-pdp-tab-content" id="tabContent-reviews">
-            <h3 class="uc-desc-title">{% trans "Customer Reviews" %}</h3>
-            {% if review_count %}
-            <div class="row g-4 mb-4">
-                <div class="col-md-4 text-center p-3 rounded-3" style="background:#09101d;border:1px solid var(--uc-card-border);">
-                    <div style="font-size:3.5rem;font-weight:900;color:#ffffff;line-height:1;">{{ avg_rating }}</div>
-                    <div class="text-warning my-2" style="font-size:1.25rem;">
-                        <i class="bi bi-star-fill"></i>
-                        <i class="bi bi-star-fill"></i>
-                        <i class="bi bi-star-fill"></i>
-                        <i class="bi bi-star-fill"></i>
-                        <i class="bi bi-star-half"></i>
-                    </div>
-                    <div class="text-muted small">{% trans "Based on" %} {{ review_count }} {% trans "verified reviews" %}</div>
-                </div>
-                <div class="col-md-8">
-                    {% for bar in rating_bars %}
-                    <div class="d-flex align-items-center gap-2 mb-2" style="font-size:0.85rem;">
-                        <span style="width:50px;color:#94a3b8;">{{ bar.stars }} ★</span>
-                        <div class="progress flex-grow-1" style="height:8px;background:#1e293b;">
-                            <div class="progress-bar bg-warning" role="progressbar" style="width: {{ bar.pct }}%;"></div>
-                        </div>
-                        <span style="width:40px;color:#94a3b8;text-align:right;">{{ bar.count }}</span>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-            {% else %}
-            <div class="text-center py-4 mb-4" style="background:#09101d;border:1px solid var(--uc-card-border);border-radius:12px;color:#94a3b8;">
-                <i class="bi bi-chat-square-quote" style="font-size:2.5rem;opacity:0.4;display:inline-block;margin-bottom:8px;"></i>
-                <p class="mb-0">{% trans "No reviews yet. Be the first to share your experience with this seller!" %}</p>
-            </div>
-            {% endif %}
-
-            {% if user.is_authenticated %}
-            <form method="post" class="mt-4 p-3 rounded-3" style="background:#09101d;border:1px solid var(--uc-card-border);">
-                {% csrf_token %}
-                <h5 class="text-white mb-2">{% trans "Leave a Review" %}</h5>
-                <textarea name="content" class="form-control mb-3" rows="3" placeholder="{% trans 'Write your feedback...' %}" style="background:#0d1624;color:#fff;border-color:rgba(255,255,255,0.1);"></textarea>
-                <button type="submit" class="btn btn-danger rounded-pill px-4" style="background:var(--uc-crimson);border:none;">{% trans "Submit Review" %}</button>
-            </form>
-            {% endif %}
-        </div>
-
-        {# TAB 4: SHIPPING & RETURNS #}
-        <div class="uc-pdp-tab-content" id="tabContent-shipping">
-            <h3 class="uc-desc-title">{% trans "Shipping, Delivery & Returns" %}</h3>
-            <div class="p-3 rounded-3 mb-3" style="background:#09101d;border:1px solid var(--uc-card-border);">
-                <h5 class="text-white"><i class="bi bi-truck text-danger me-2"></i>{% trans "Campus Meetup & Delivery" %}</h5>
-                <p class="text-muted mb-0" style="font-size:0.88rem;">
-                    {% trans "Products are inspected and handed over in person. Cash on Delivery is strictly encouraged. Never send advance transportation or deposit fees." %}
-                </p>
-            </div>
-            <div class="p-3 rounded-3" style="background:#09101d;border:1px solid var(--uc-card-border);">
-                <h5 class="text-white"><i class="bi bi-arrow-repeat text-success me-2"></i>{% trans "7-Day Return Policy" %}</h5>
-                <p class="text-muted mb-0" style="font-size:0.88rem;">
-                    {% trans "Eligible for exchange or return within 7 days if the product does not match description or has mechanical faults." %}
-                </p>
-            </div>
-        </div>
-    </div>
-
-
-    {# ================================================================= #}
-    {# 5. RELATED PRODUCTS SECTION                                       #}
-    {# ================================================================= #}
-    {% if related_items %}
-    <section class="uc-related-section mb-5">
-        <div class="uc-related-head">
-            <div class="uc-related-title-wrap">
-                <span class="uc-flame-icon">🔥</span>
-                <h3 class="uc-related-title">{% trans "Related Products" %}</h3>
-            </div>
-            <a href="{% url 'customer:home' %}?view=shop{% if item.category_obj %}&category={{ item.category_obj.slug }}{% endif %}" class="uc-related-view-all">
-                <span>{% trans "View All" %}</span>
-                <i class="bi bi-chevron-right"></i>
-            </a>
-        </div>
-
-        <div class="uc-related-track">
-            {% for rel in related_items %}
-            <article class="uc-pick-card" data-item-id="{{ rel.id }}">
-                <div class="uc-pick-media">
-                    <button type="button" class="uc-card-heart js-wishlist-btn" data-item-id="{{ rel.id }}" title="{% trans 'Wishlist' %}">
-                        <i class="bi bi-heart"></i>
-                    </button>
-                    <a href="{% url 'customer:item_detail' rel.id %}" style="display:block;width:100%;height:100%;">
-                        {% if rel.image %}
-                        <img src="{{ rel.image.url }}" alt="{{ rel.title }}" loading="lazy">
-                        {% else %}
-                        <div class="uc-img-empty"><i class="bi bi-image"></i></div>
-                        {% endif %}
-                    </a>
-                </div>
-
-                <h4 class="uc-pick-title" title="{{ rel.title }}">
-                    <a href="{% url 'customer:item_detail' rel.id %}">{{ rel.title }}</a>
-                </h4>
-
-                <div class="uc-rating-row">
-                    <i class="bi bi-star-fill text-warning"></i>
-                    <span class="uc-rating-val">{{ rel.avg_rating|default:"4.5"|floatformat:1 }}</span>
-                    <span class="uc-rating-count">({{ rel.review_count|default:"20" }})</span>
-                </div>
-
-                <div class="uc-price-row">
-                    <span class="uc-pick-price">{{ rel.price|tsh }}</span>
-                    <button type="button" class="uc-mini-cart-btn js-add-to-cart" data-item-id="{{ rel.id }}" title="{% trans 'Add to Cart' %}">
-                        <i class="bi bi-cart3"></i>
-                    </button>
-                </div>
-            </article>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
+<div class="row crumb">
+    <a class="link" href="{% url 'customer:home' %}">{% icon 'back' %}{% trans 'Shop' %}</a>
+    {% if item.category_obj %}<a href="{% url 'customer:home' %}?category={{ item.category_obj.slug }}">{{ item.category_obj.name }}</a>{% endif %}
 </div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    // 1. Quantity Stepper
-    const qtyInput = document.getElementById('pdxQtyInput');
-    const minusBtn = document.getElementById('pdxQtyMinus');
-    const plusBtn = document.getElementById('pdxQtyPlus');
-
-    if (qtyInput && minusBtn && plusBtn) {
-        minusBtn.addEventListener('click', function () {
-            let val = parseInt(qtyInput.value) || 1;
-            if (val > 1) {
-                qtyInput.value = val - 1;
-            }
-        });
-
-        plusBtn.addEventListener('click', function () {
-            let val = parseInt(qtyInput.value) || 1;
-            let max = parseInt(qtyInput.getAttribute('max')) || 99;
-            if (val < max) {
-                qtyInput.value = val + 1;
-            }
-        });
-    }
-
-    // 2. Buy Now Handler
-    const buyNowBtn = document.getElementById('pdxBuyNowBtn');
-    if (buyNowBtn) {
-        buyNowBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            const itemId = buyNowBtn.getAttribute('data-item-id');
-            const qty = qtyInput ? (parseInt(qtyInput.value) || 1) : 1;
-            buyNowBtn.disabled = true;
-            buyNowBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status"></span> Loading...`;
-
-            const formData = new FormData();
-            formData.append('quantity', qty);
-            formData.append('ajax', '1');
-
-            fetch(`/cart/add/${itemId}/`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': getCsrfToken(),
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                },
-                body: formData
-            })
-            .then(res => res.json())
-            .then(data => {
-                window.location.href = '{% url "customer:checkout" %}';
-            })
-            .catch(() => {
-                window.location.href = '{% url "customer:checkout" %}';
-            });
-        });
-    }
-
-    // 3. Thumbnails & Gallery Navigation
-    const mainImg = document.getElementById('pdpMainImg');
-    const thumbs = document.querySelectorAll('.uc-pdp-thumb-item');
-    const prevBtn = document.getElementById('pdpGalleryPrev');
-    const nextBtn = document.getElementById('pdpGalleryNext');
-
-    let thumbUrls = [];
-    thumbs.forEach((thumb, idx) => {
-        const src = thumb.getAttribute('data-src');
-        if (src) thumbUrls.push(src);
-
-        thumb.addEventListener('click', function () {
-            thumbs.forEach(t => t.classList.remove('active'));
-            thumb.classList.add('active');
-            if (mainImg) mainImg.src = src;
-        });
-    });
-
-    let currentIdx = 0;
-    if (prevBtn && nextBtn && thumbUrls.length > 1) {
-        prevBtn.addEventListener('click', function () {
-            currentIdx = (currentIdx - 1 + thumbUrls.length) % thumbUrls.length;
-            if (mainImg) mainImg.src = thumbUrls[currentIdx];
-            thumbs.forEach((t, i) => t.classList.toggle('active', i === currentIdx));
-        });
-
-        nextBtn.addEventListener('click', function () {
-            currentIdx = (currentIdx + 1) % thumbUrls.length;
-            if (mainImg) mainImg.src = thumbUrls[currentIdx];
-            thumbs.forEach((t, i) => t.classList.toggle('active', i === currentIdx));
-        });
-    }
-
-    // 4. Tabs Switcher
-    const tabBtns = document.querySelectorAll('.uc-pdp-tab-btn');
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', function () {
-            const target = btn.getAttribute('data-tab');
-            switchPdpTab(target);
-        });
-    });
-});
-
-window.switchPdpTab = function(tabName) {
-    document.querySelectorAll('.uc-pdp-tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
-    });
-    document.querySelectorAll('.uc-pdp-tab-content').forEach(pane => {
-        pane.classList.toggle('active', pane.id === `tabContent-${tabName}`);
-    });
-};
-</script>
+<div class="detail">
+    <div class="gallery">
+        <div class="slides">
+            {% for img in gallery_images %}
+                <img src="{{ img.file.url }}" alt="{{ item.title }} · {{ forloop.counter }}" id="slide-{{ forloop.counter }}" {% if not forloop.first %}loading="lazy"{% endif %}>
+            {% empty %}{% if not gallery_video %}<div class="photo">{% icon 'box' %}</div>{% endif %}
+            {% endfor %}
+            {% if gallery_video %}<video controls preload="metadata" id="video" src="{{ gallery_video.file.url }}"></video>{% endif %}
+        </div>
+        {% if gallery_images|length > 1 or gallery_images and gallery_video %}
+            <div class="thumbs">
+                {% for img in gallery_images %}<a href="#slide-{{ forloop.counter }}"><img src="{{ img.file.url }}" alt="{{ item.title }} · {{ forloop.counter }}"></a>{% endfor %}
+                {% if gallery_video %}<a href="#video" class="btn">{% trans "Video" %}</a>{% endif %}
+            </div>
+        {% endif %}
+        {% include 'customer/parts/heart.html' %}
+    </div>
+    <section class="stack">
+        <h1>{{ item.title }}</h1>
+        <div class="row">
+            <div class="price">{{ item.price|tsh }}{% if compare_label %}<del>{{ compare_label }}</del>{% endif %}</div>
+            {% if discount_pct %}<span class="pill">−{{ discount_pct }}%</span>{% endif %}
+            {% if review_count %}<span class="muted">★ {{ avg_rating }} ({{ review_count }})</span>{% endif %}
+        </div>
+        {% if item.get_full_location %}
+            <a class="location" href="{{ item.get_google_maps_url }}" target="_blank" rel="noopener">{% icon 'pin' %}{{ item.get_full_location }}</a>
+        {% endif %}
+        {% if item.stock_quantity >= minimum and item.status == 'active' %}
+        <form method="post" action="{% url 'customer:add_to_cart' item.id %}" data-action="cart" data-added="{% trans 'Added to cart' %}" class="stack">
+            {% csrf_token %}
+            <div class="row">
+                <div class="stepper">
+                    <button type="button" data-step="down" aria-label="{% trans 'Decrease' %}">−</button>
+                    <input name="quantity" type="number" aria-label="{% trans 'Quantity' %}" inputmode="numeric" value="{{ minimum }}" min="{{ minimum }}" max="{{ item.stock_quantity }}" required>
+                    <button type="button" data-step="up" aria-label="{% trans 'Increase' %}">+</button>
+                </div>
+                <small>{% if minimum > 1 %}{% trans "Minimum" %} {{ minimum }} · {% endif %}{{ item.stock_quantity }} {% trans 'in stock' %}</small>
+            </div>
+            <div class="actions">
+                <button class="btn">{% trans 'Add to Cart' %}</button>
+                <button class="btn primary-btn" name="buy_now" value="1">{% trans 'Buy now' %}</button>
+            </div>
+        </form>
+        {% else %}<div class="danger">{% trans 'Item unavailable' %}</div>{% endif %}
+        <small>{% trans 'Check the item before paying. Never send money in advance.' %}</small>
+        <div class="panel stack">
+            <div>
+                <small>{% trans 'Seller' %}</small>
+                <h2>{% if item.company %}<a class="link seller" href="{% url 'company:profile' item.company.id %}">{{ item.company.name }} {% icon 'next' %}</a>{% else %}{{ item.seller.get_full_name|default:item.seller.username }}{% endif %}</h2>
+            </div>
+            {% if user != item.seller %}
+                {% include 'customer/parts/contact.html' %}
+            {% endif %}
+        </div>
+        {% if item.description %}<details open><summary>{% trans 'Description' %}</summary><p>{{ item.description|linebreaksbr }}</p></details>{% endif %}
+        <details>
+            <summary>{% trans 'Specifications' %}</summary>
+            <dl>
+                {% if item.condition %}<dt>{% trans 'Condition' %}</dt><dd>{{ item.get_condition_display }}</dd>{% endif %}
+                {% if item.sku %}<dt>SKU</dt><dd>{{ item.sku }}</dd>{% endif %}
+                {% if item.shipping_weight %}<dt>{% trans 'Weight' %}</dt><dd>{{ item.shipping_weight }} kg</dd>{% endif %}
+                {% if item.shipping_dimensions %}<dt>{% trans 'Dimensions' %}</dt><dd>{{ item.shipping_dimensions }}</dd>{% endif %}
+                {% for attr in item_attrs %}<dt>{{ attr.attribute.name }}</dt><dd>{{ attr.value }}</dd>{% endfor %}
+            </dl>
+        </details>
+        {% if review_count %}
+        <details><summary>{% trans 'Ratings' %} ({{ review_count }})</summary>
+            {% for bar in rating_bars %}<div class="row">{{ bar.stars }} ★ <progress class="grow" max="100" value="{{ bar.pct }}"></progress>{{ bar.count }}</div>{% endfor %}
+        </details>
+        {% endif %}
+        <details id="questions" {% if comment_form.errors %}open{% endif %}>
+            <summary>{% trans 'Questions' %} ({{ comments|length }})</summary>
+            <div class="stack">
+                {% for comment in comments %}<div><strong>{{ comment.user.username }}</strong> <small>{{ comment.created_at|date:"d M Y" }}</small><p>{{ comment.content|linebreaksbr }}</p></div>{% endfor %}
+                {% if user.is_authenticated %}
+                <form method="post" class="stack">
+                    {% csrf_token %}<label>{% trans 'Ask a question' %}{{ comment_form.content }}</label>{{ comment_form.content.errors }}
+                    <button class="btn">{% trans 'Post' %}</button>
+                </form>
+                {% else %}<a href="{% url 'users:login' %}?next={{ request.path|urlencode }}" class="link">{% trans 'Sign in' %}</a>{% endif %}
+            </div>
+        </details>
+    </section>
+</div>
+{% if related_items %}
+    <h2 class="section-heading">{% trans 'Related products' %}</h2>
+    <section class="products">{% include 'business/partials/items_list.html' with items=related_items %}</section>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,6 @@
+{% load storefront i18n %}
+<form action="{% url 'customer:save_item' item.id %}" method="post" class="heart" data-action="save" data-saved="{% trans 'Item saved' %}" data-removed="{% trans 'Removed from saved items' %}">
+    {% csrf_token %}
+    <input type="hidden" name="saved" value="{% if item.id in saved_ids %}0{% else %}1{% endif %}">
+    <button aria-label="{% trans 'Save' %} {{ item.title }}" aria-pressed="{% if item.id in saved_ids %}true{% else %}false{% endif %}">{% icon 'heart' %}</button>
+</form>

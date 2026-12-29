@@ -1,92 +1,34 @@
-{% extends 'business/base.html' %}
-{% load static %}
-{% load i18n %}
+{% extends 'customer/base.html' %}
+{% load static i18n storefront %}
 
-{% block title %}{% trans "Messages" %} · U-Connect{% endblock %}
-{% block body_class %} page-chat page-inbox{% endblock %}
-{% block main_class %}container-fluid p-0 w-100{% endblock %}
+{% block title %}{% trans 'Messages' %} · U-Connect{% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/chat-cyber-theme.css' %}?v=2">
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'chat/chat.css' %}">
+<script defer src="{% static 'chat/chat.js' %}"></script>
 {% endblock %}
 
-
 {% block content %}
-<div class="uc-inbox-wrapper">
-    <div class="uc-inbox-card">
-        <div class="uc-chat-sidebar-header">
-            <h3 class="uc-chat-sidebar-title">
-                <i class="bi bi-chat-dots-fill text-primary"></i>
-                <span>{% trans "Messages" %}</span>
-            </h3>
-            <a href="{% url 'customer:home' %}?view=shop" class="uc-chat-new-btn" title="{% trans 'Start a conversation' %}">
-                <i class="bi bi-pencil-square"></i>
-                <span>{% trans "New Conversation" %}</span>
-            </a>
+<div class="chat-shell{% if not chats %} is-empty{% endif %}">
+    {% if chats %}
+        {% include 'chat/parts/sidebar.html' %}
+        <section class="chat-main chat-empty-pane" aria-label="{% trans 'Select a conversation' %}">
+            <div class="empty">
+                {% icon 'chat' %}
+                <h2>{% trans 'Select a conversation' %}</h2>
+                <p>{% trans 'Choose a chat from the list to view messages and reply.' %}</p>
+            </div>
+        </section>
+    {% else %}
+        <div class="empty">
+            {% icon 'chat' %}
+            <h2>{% trans 'No messages yet' %}</h2>
+            <p>{% trans 'Start a conversation directly with a seller from any product page!' %}</p>
+            <div class="row" style="justify-content:center;flex-wrap:wrap;">
+                <a class="btn primary-btn" href="{% url 'customer:home' %}">{% trans 'Explore Products' %}</a>
+                <a class="btn" href="{% url 'guest_chat' %}">{% icon 'help' %}{% trans 'Support' %}</a>
+            </div>
         </div>
-
-        <div class="uc-chat-sidebar-list uc-inbox-list">
-            {% if chats %}
-                {% for c in chats %}
-                <a href="{% url 'chat:chat_room' c.conversation.id %}" class="uc-chat-item">
-                    <div class="uc-chat-item-avatar {% if 'support' in c.other_user.username|lower %}uc-avatar-support{% endif %}">
-                        {% if c.other_user.profile.profile_picture %}
-                            <img src="{{ c.other_user.profile.profile_picture.url }}" alt="{{ c.other_user.username }}">
-                        {% elif 'support' in c.other_user.username|lower %}
-                            <span style="color:#ff2d55;font-weight:900;">U</span>
-                        {% else %}
-                            <span>{{ c.other_user.username|first|upper }}</span>
-                        {% endif %}
-                    </div>
-                    <div class="uc-chat-item-content">
-                        <div class="uc-chat-item-top">
-                            <span class="uc-chat-item-name">{{ c.other_user.get_full_name|default:c.other_user.username }}</span>
-                            <span class="uc-chat-item-time">{{ c.last_message.timestamp|date:"H:i" }}</span>
-                        </div>
-                        <div class="uc-chat-item-status">
-                            <i class="bi bi-record-fill" style="font-size:0.55rem;"></i>
-                            <span>{% trans "Online" %}</span>
-                            {% if c.unread_count > 0 %}
-                            <span class="badge rounded-pill bg-danger ms-auto" style="font-size:0.65rem;">{{ c.unread_count }}</span>
-                            {% endif %}
-                        </div>
-                        <p class="uc-chat-item-preview">
-                            {% if c.last_message %}
-                                {% if c.last_message.sender == user %}{% trans "You" %}: {% endif %}{{ c.last_message.content|truncatechars:45 }}
-                            {% else %}
-                                {% trans "No messages yet" %}
-                            {% endif %}
-                        </p>
-                    </div>
-                </a>
-                {% endfor %}
-            {% else %}
-                <div class="text-center py-5 px-3" style="color:#64748b;">
-                    <i class="bi bi-chat-square-text" style="font-size:3rem;color:rgba(16,185,129,0.3);margin-bottom:12px;display:inline-block;"></i>
-                    <h5 style="color:#f1f5f9;font-weight:700;">{% trans "No messages yet" %}</h5>
-                    <p style="font-size:0.85rem;max-width:320px;margin:8px auto 16px;">{% trans "Start a conversation directly with a seller from any product page!" %}</p>
-                    <a href="{% url 'customer:home' %}?view=shop" class="btn btn-sm btn-primary rounded-pill px-4">
-                        <i class="bi bi-bag"></i> {% trans "Explore Products" %}
-                    </a>
-                </div>
-            {% endif %}
-        </div>
-    </div>
-
-    {# Minimal 1-Line Bottom Bar matching mockup (media_1792783658002.jpg) #}
-    <div class="uc-chat-bottom-bar">
-        <div>&copy; 2026 U-Connect. {% trans "All rights reserved." %}</div>
-        <div class="uc-chat-bottom-trust">
-            <span><i class="bi bi-shield-check text-success"></i> {% trans "Secure & Trusted" %}</span>
-            <span class="uc-chat-bottom-sep">&bull;</span>
-            <span class="uc-chat-bottom-social">
-                {% trans "Follow Us" %}
-                <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                <a href="#" aria-label="X / Twitter"><i class="bi bi-twitter-x"></i></a>
-                <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
-            </span>
-        </div>
-    </div>
+    {% endif %}
 </div>
 {% endblock %}

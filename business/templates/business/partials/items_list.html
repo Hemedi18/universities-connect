@@ -1,3 +1,27 @@
+{% load storefront money_tags i18n %}
 {% for item in items %}
-    {% include 'business/partials/_item_card.html' with item=item %}
+<article class="product" data-item="{{ item.id }}">
+    <a href="{% url 'customer:item_detail' item.id %}" class="product-link">
+        <div class="photo">
+            {% if item.image %}<img src="{{ item.image.url }}" alt="" {% if forloop.counter > 4 %}loading="lazy"{% endif %} decoding="async">{% else %}{% icon 'box' %}{% endif %}
+            {% if item.status != 'active' or item.stock_quantity < item.minimum_order_quantity or item.stock_quantity <= 0 %}
+                <span class="flag">{% trans 'Unavailable' %}</span>
+            {% elif item.compare_at_price > item.price %}
+                <span class="flag sale">{% trans 'Sale' %}</span>
+            {% endif %}
+        </div>
+        <h3>{{ item.title }}</h3>
+        {% if item.get_general_location %}<small>{% icon 'pin' %}<span>{{ item.get_general_location }}</span></small>
+        {% elif item.category_obj %}<small>{{ item.category_obj.name }}</small>{% endif %}
+        <div class="price">{{ item.price|tsh }}{% if item.compare_at_price > item.price %}<del>{{ item.compare_at_price|tsh }}</del>{% endif %}</div>
+    </a>
+    {% include "customer/parts/heart.html" %}
+    {% if item.status == 'active' and item.stock_quantity >= item.minimum_order_quantity and item.stock_quantity > 0 %}
+    <form action="{% url 'customer:add_to_cart' item.id %}" method="post" class="card-add" data-action="cart" data-added="{% trans 'Added to cart' %}">
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="{{ item.minimum_order_quantity|default:1 }}">
+        <button aria-label="{% trans 'Add to Cart' %} · {{ item.title }}">{% icon "add-cart" %}</button>
+    </form>
+    {% endif %}
+</article>
 {% endfor %}
