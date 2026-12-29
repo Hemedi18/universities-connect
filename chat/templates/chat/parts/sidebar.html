@@ -23,7 +23,7 @@
             </div>
             <div class="chat-thread-body">
                 <div class="chat-thread-top">
-                    <span class="chat-thread-name">{{ c.other_user.get_full_name|default:c.other_user.username }}</span>
+                    <span class="chat-thread-name">{{ c.other_user.company_profile.name|default:c.other_user.get_full_name|default:c.other_user.username }}</span>
                     {% if c.last_message %}
                     <span class="chat-thread-time">{{ c.last_message.timestamp|date:"H:i" }}</span>
                     {% endif %}
@@ -31,7 +31,7 @@
                 <div class="chat-thread-sub">
                     <p class="chat-thread-preview">
                         {% if c.last_message %}
-                            {% if c.last_message.sender == user %}{% trans 'You' %}: {% endif %}{% if c.last_message.content %}{{ c.last_message.content|truncatechars:42 }}{% elif c.last_message.image %}{% trans 'Photo' %}{% elif c.last_message.item %}{{ c.last_message.item.title|truncatechars:36 }}{% endif %}
+                            {% if c.last_message.sender_id == user.id %}{% trans 'You' %}: {% endif %}{% if c.last_message.content %}{{ c.last_message.content|truncatechars:42 }}{% elif c.last_message.image %}{% trans 'Photo' %}{% elif c.last_message.item %}{{ c.last_message.item.title|truncatechars:36 }}{% endif %}
                         {% else %}
                             {% trans 'No messages yet' %}
                         {% endif %}

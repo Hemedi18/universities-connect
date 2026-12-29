@@ -150,7 +150,12 @@ class Order(models.Model):
             payment.save()
 
     def can_cancel(self):
-        return self.status not in (self.STATUS_COMPLETED, self.STATUS_CANCELLED, self.STATUS_SHIPPED)
+        if self.payment_status == self.PAY_PAID or self.status in (
+            self.STATUS_COMPLETED, self.STATUS_CANCELLED, self.STATUS_SHIPPED,
+        ):
+            return False
+        return not any(line.fulfillment_status in (self.STATUS_COMPLETED, self.STATUS_SHIPPED)
+                       for line in self.items.all())
 
 
 class OrderItem(models.Model):

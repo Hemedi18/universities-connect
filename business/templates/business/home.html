@@ -14,15 +14,19 @@
 </nav>
 <div class="row section-heading">
     <h1>{% if query %}“{{ query }}”{% elif current_category_name %}{{ current_category_name }}{% elif filter_status == 'discount' %}{% trans 'On Sale' %}{% elif filter_status == 'new' %}{% trans 'New Arrivals' %}{% elif sort_by == 'recommended' %}{% trans 'For you' %}{% else %}{% trans 'Shop' %}{% endif %}</h1>
+    <div class="row market-actions">
+        <a class="link start-selling" href="{% url 'business:post_item' %}">+ {% trans 'Sell' %}</a>
     <button class="sort" data-open="filters">
         {% icon 'sort' %}
         {% if sort_by == 'price_asc' %}{% trans 'Lowest price' %}{% elif sort_by == 'price_desc' %}{% trans 'Highest price' %}{% elif sort_by == 'popular' or sort_by == 'bestseller' %}{% trans 'Popular' %}{% elif sort_by == 'oldest' %}{% trans 'Oldest' %}{% elif sort_by == 'newest' %}{% trans 'Newest' %}{% elif sort_by == 'brand_asc' %}{% trans 'Brand' %}{% else %}{% trans 'Sort' %}{% endif %}
         {% icon 'down' %}
     </button>
+    </div>
 </div>
-{% if query or current_category or filter_status %}
+{% if query or current_category or filter_status or area %}
 <div class="active-filters">
     <span>{{ items.paginator.count }} {% trans 'results' %}</span>
+    {% if area %}<a href="{% querystring area=None page=None %}">{% icon 'pin' %} {{ area }} {% icon 'close' %}</a>{% endif %}
     {% if query and current_category_name %}<a href="{% querystring category=None page=None %}">{{ current_category_name }} {% icon 'close' %}</a>{% endif %}
     {% if filter_status == 'discount' or filter_status == 'new' %}<a href="{% querystring filter=None page=None %}">{% if filter_status == 'new' %}{% trans 'This week' %}{% else %}{% trans 'On Sale' %}{% endif %}{% icon 'close' %}</a>{% endif %}
     <a class="link" href="{% url 'customer:home' %}">{% trans 'Clear all' %}</a>
@@ -35,13 +39,14 @@
     {% include 'customer/parts/pager.html' with page=items %}
 {% else %}
     <div class="empty">{% icon 'search' %}<h2>{% trans 'No products found' %}</h2>
-        {% if query or current_category or filter_status %}<a class="btn primary-btn" href="{% url 'customer:home' %}">{% trans 'Show all products' %}</a>{% endif %}
+        {% if query or current_category or filter_status or area %}<a class="btn primary-btn" href="{% url 'customer:home' %}">{% trans 'Show all products' %}</a>{% endif %}
     </div>
 {% endif %}
 <dialog id="filters" aria-labelledby="filters-title">
     <div class="row"><h2 id="filters-title">{% trans 'Filters' %}</h2>{% include 'customer/parts/close.html' %}</div>
     <form method="get" class="stack">
         {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        <label>{% trans 'Area' %}<input type="search" name="area" value="{{ area }}" placeholder="Kariakoo, Mbweni, UDSM…" maxlength="100"></label>
         <label>{% trans 'Category' %}
             <select name="category">
                 <option value="">{% trans 'All categories' %}</option>

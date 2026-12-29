@@ -46,6 +46,7 @@ function closeSearch() {
 async function suggest(term) {
     controller = new AbortController();
     const params = new URLSearchParams({q: term});
+    if (search.elements.area) params.set('area', search.elements.area.value);
     if (search.elements.category) params.set('category', search.elements.category.value);
     try {
         const response = await fetch(search.dataset.suggest + '?' + params, {signal: controller.signal});
@@ -152,6 +153,7 @@ const checkout = document.querySelector('#checkout');
 if (checkout) {
     function updateFulfillment() {
         const method = checkout.elements.fulfillment_method.value;
+        checkout.querySelector('[data-delivery-note]').hidden = method !== 'delivery';
         checkout.querySelectorAll('[data-method]').forEach(field => {
             const selected = field.dataset.method === method;
             field.hidden = !selected;
@@ -165,3 +167,5 @@ if (checkout) {
     checkout.addEventListener('change', updateFulfillment);
     updateFulfillment();
 }
+
+if (location.hash === '#questions') document.querySelector('#questions')?.setAttribute('open', '');

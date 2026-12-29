@@ -7,6 +7,7 @@ from django.urls import reverse
 from business.models import Item, Notification
 
 from .models import DealRating, ItemDeal
+from customer.models import Order, OrderItem
 
 
 def ensure_item_deal(*, conversation, item, buyer, seller) -> ItemDeal:
@@ -21,11 +22,6 @@ def ensure_item_deal(*, conversation, item, buyer, seller) -> ItemDeal:
 
 def deal_payload(deal: ItemDeal, viewer) -> dict:
     has_rating = hasattr(deal, "rating") and deal.rating is not None
-    try:
-        has_rating = DealRating.objects.filter(deal=deal).exists()
-    except Exception:
-        has_rating = False
-
     is_seller = viewer.id == deal.seller_id
     is_buyer = viewer.id == deal.buyer_id
     return {
@@ -40,20 +36,28 @@ def deal_payload(deal: ItemDeal, viewer) -> dict:
         "rating_requested": bool(deal.rating_requested and is_buyer and not has_rating),
         "has_rating": has_rating,
         "can_manage_stock": is_seller and deal.status == ItemDeal.SOLD,
+        "min_qty": max(1, deal.item.minimum_order_quantity) if deal.item_id else 1,
         "max_qty": max(1, deal.item.stock_quantity) if deal.item_id else 1,
     }
 
 
 @transaction.atomic
 def mark_deal_sold(deal: ItemDeal, quantity: int) -> ItemDeal:
+    item = Item.objects.select_for_update().get(pk=deal.item_id)
+    deal = ItemDeal.objects.select_for_update().get(pk=deal.pk)
     if deal.status == ItemDeal.SOLD:
         return deal
-
-    item = Item.objects.select_for_update().get(pk=deal.item_id)
-    qty = max(1, int(quantity or 1))
-    if qty > item.stock_quantity:
-        qty = item.stock_quantity
-    if qty < 1:
+    if deal.status != ItemDeal.PENDING or item.status != "active":
+        raise ValueError("Bidhaa haipatikani.")
+    if OrderItem.objects.filter(item=item, order__buyer_id=deal.buyer_id).exclude(
+        order__status__in=(Order.STATUS_CANCELLED, Order.STATUS_COMPLETED)
+    ).exists():
+        raise ValueError("Bidhaa imehifadhiwa kwenye oda. Thibitisha malipo kwenye oda.")
+    try:
+        qty = int(quantity)
+    except (ValueError, TypeError):
+        raise ValueError("Weka idadi sahihi.")
+    if qty < max(1, item.minimum_order_quantity) or qty > item.stock_quantity:
         raise ValueError("Hakuna stock ya kutosha.")
 
     new_stock = item.stock_quantity - qty
@@ -89,6 +93,9 @@ def mark_deal_sold(deal: ItemDeal, quantity: int) -> ItemDeal:
 
 @transaction.atomic
 def mark_deal_not_sold(deal: ItemDeal) -> ItemDeal:
+    deal = ItemDeal.objects.select_for_update().get(pk=deal.pk)
+    if deal.status != ItemDeal.PENDING:
+        return deal
     deal.status = ItemDeal.NOT_SOLD
     deal.rating_requested = False
     deal.closed_at = timezone.now()

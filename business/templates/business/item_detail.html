@@ -38,7 +38,26 @@
         {% if item.get_full_location %}
             <a class="location" href="{{ item.get_google_maps_url }}" target="_blank" rel="noopener">{% icon 'pin' %}{{ item.get_full_location }}</a>
         {% endif %}
-        {% if item.stock_quantity >= minimum and item.status == 'active' %}
+        <div class="seller-block stack">
+            <a class="row" href="{% if item.company %}{% url 'company:profile' item.company_id %}{% else %}{% url 'customer:personal_shop' item.seller_id %}{% endif %}">
+                {% include 'customer/parts/shop_avatar.html' with company=item.company seller=item.seller %}
+                <div class="grow"><strong>{{ item.company.name|default:item.seller.get_full_name|default:item.seller.username }}</strong>
+                    <p class="shop-rating">{% trans 'View shop' %}</p>
+                </div>
+                {% icon 'next' %}
+            </a>
+            {% if user == item.seller %}
+                <a href="{% url 'business:edit_item' item.pk %}" class="btn primary-btn">{% trans 'Edit product' %}</a>
+            {% elif item.stock_quantity >= minimum and item.status == 'active' and item.price > 0 %}
+                {% include 'customer/parts/contact.html' %}
+                <small>{% trans 'Meet in a public place. Check the item, then pay in cash.' %}</small>
+            {% else %}
+                <div class="danger">{% trans 'Item unavailable' %}</div>
+            {% endif %}
+        </div>
+        {% if user != item.seller and item.stock_quantity >= minimum and item.status == 'active' and item.price > 0 %}
+        <details class="panel order-option">
+            <summary>{% trans 'Order for pickup or delivery' %}</summary>
         <form method="post" action="{% url 'customer:add_to_cart' item.id %}" data-action="cart" data-added="{% trans 'Added to cart' %}" class="stack">
             {% csrf_token %}
             <div class="row">
@@ -51,20 +70,11 @@
             </div>
             <div class="actions">
                 <button class="btn">{% trans 'Add to Cart' %}</button>
-                <button class="btn primary-btn" name="buy_now" value="1">{% trans 'Buy now' %}</button>
+                <button class="btn primary-btn" name="buy_now" value="1">{% trans 'Checkout' %}</button>
             </div>
         </form>
-        {% else %}<div class="danger">{% trans 'Item unavailable' %}</div>{% endif %}
-        <small>{% trans 'Check the item before paying. Never send money in advance.' %}</small>
-        <div class="panel stack">
-            <div>
-                <small>{% trans 'Seller' %}</small>
-                <h2>{% if item.company %}<a class="link seller" href="{% url 'company:profile' item.company.id %}">{{ item.company.name }} {% icon 'next' %}</a>{% else %}{{ item.seller.get_full_name|default:item.seller.username }}{% endif %}</h2>
-            </div>
-            {% if user != item.seller %}
-                {% include 'customer/parts/contact.html' %}
-            {% endif %}
-        </div>
+        </details>
+        {% endif %}
         {% if item.description %}<details open><summary>{% trans 'Description' %}</summary><p>{{ item.description|linebreaksbr }}</p></details>{% endif %}
         <details>
             <summary>{% trans 'Specifications' %}</summary>

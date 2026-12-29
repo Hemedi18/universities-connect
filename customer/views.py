@@ -14,32 +14,23 @@ from business.models import Category, Item, ProductAttributeValue
 from business.models import Notification
 
 from . import cart as cart_utils
-from .forms import CheckoutForm, PaymentReferenceForm, SellerFulfillmentForm
+from .forms import CheckoutForm, PaymentReferenceForm
 from .models import Order, OrderItem
+from .market import listings, location_query, search_query
 from .saved import saved_ids, set_saved
-from .services import CheckoutError, cancel_order, place_order
+from .services import CheckoutError, cancel_order, place_order, handover_steps, update_sale
 
 
 def _category_ids_for_param(category_id):
     """Resolve category GET param to id list including children."""
     if not category_id:
         return None, None, None
-    if str(category_id).isdigit():
+    if str(category_id).isdecimal() and len(category_id) <= 18:
         category = get_object_or_404(Category, id=category_id)
     else:
         category = get_object_or_404(Category, slug=category_id)
     children_ids = list(category.children.values_list("id", flat=True))
     return category, category.slug, [category.id] + children_ids
-
-
-def _item_search_q(query):
-    return (
-        Q(title__icontains=query)
-        | Q(description__icontains=query)
-        | Q(campus_location__icontains=query)
-        | Q(company__name__icontains=query)
-        | Q(category_obj__name__icontains=query)
-    )
 
 
 def search_suggest(request):
@@ -48,7 +39,10 @@ def search_suggest(request):
     if len(q) < 1:
         return JsonResponse({"query": q, "items": [], "categories": []})
 
-    items_qs = Item.objects.filter(status="active").filter(_item_search_q(q))
+    items_qs = listings().filter(search_query(q))
+    area = request.GET.get("area", "").strip()[:100]
+    if area:
+        items_qs = items_qs.filter(location_query(area))
 
     category_id = request.GET.get("category")
     if category_id:
@@ -109,10 +103,13 @@ def home(request):
     filter_status = request.GET.get("filter", "")
     default_sort = "newest" if query or category or filter_status else "recommended"
     sort_by = request.GET.get("sort") or default_sort
-    items = Item.objects.filter(status="active").select_related("category_obj", "company")
+    items = listings()
+    area = request.GET.get("area", "").strip()[:100]
+    if area:
+        items = items.filter(location_query(area))
     if query:
         request.session["last_search"] = query
-        items = items.filter(_item_search_q(query))
+        items = items.filter(search_query(query))
         if not request.GET.get("page"):
             from recommend.events import log_event_from_request
             from recommend.models import InteractionEvent
@@ -158,6 +155,7 @@ def home(request):
         "items": page,
         "saved_ids": saved_ids(request),
         "query": query,
+        "area": area,
         "current_category": slug,
         "current_category_name": category.name if category else "",
         "sort_by": sort_by,
@@ -168,14 +166,14 @@ def home(request):
         return JsonResponse({"html": html, "has_next": page.has_next()})
 
     context["categories"] = Category.objects.filter(parent=None).filter(
-        Q(items__status="active") | Q(children__items__status="active")
+        Q(items__in=listings()) | Q(children__items__in=listings())
     ).distinct().order_by("name")
     return render(request, "business/home.html", context)
 
 
 def saved_items(request):
     ids = saved_ids(request)
-    items = Item.objects.filter(id__in=ids).select_related("category_obj").order_by("-created_at")
+    items = Item.objects.filter(id__in=ids).select_related("category_obj", "seller", "company").order_by("-created_at")
     return render(request, "customer/saved.html", {"items": items, "saved_ids": ids})
 
 
@@ -208,7 +206,7 @@ def item_detail(request, item_id):
         Item.objects.select_related(
             "company", "category_obj", "seller", "seller__profile"
         ).prefetch_related("attribute_values__attribute", "media"),
-        pk=item_id,
+        pk=item_id, seller__is_active=True,
     )
 
     viewed_items = request.session.get("viewed_items", [])
@@ -256,9 +254,7 @@ def item_detail(request, item_id):
                 output_field=IntegerField(),
             )
             related_items = list(
-                Item.objects.filter(
-                    pk__in=sim_ids, status="active", stock_quantity__gt=0
-                )
+                listings().filter(pk__in=sim_ids)
                 .exclude(id=item.id)
                 .order_by(preserved)[:6]
             )
@@ -267,7 +263,9 @@ def item_detail(request, item_id):
                 request, count=6, seed_item_id=item.id, exclude_ids={item.id}
             )
             for extra in recommendations_as_items(more):
-                if extra.id not in {r.id for r in related_items}:
+                if (extra.stock_quantity >= max(1, extra.minimum_order_quantity)
+                        and extra.price > 0 and extra.seller.is_active
+                        and extra.id not in {r.id for r in related_items}):
                     related_items.append(extra)
                 if len(related_items) >= 6:
                     break
@@ -276,7 +274,7 @@ def item_detail(request, item_id):
 
     if len(related_items) < 6:
         filler = list(
-            Item.objects.filter(category_obj=item.category_obj, status="active")
+            listings().filter(category_obj=item.category_obj)
             .exclude(id__in=[item.id] + [r.id for r in related_items])
             .order_by("-views")[: 6 - len(related_items)]
         )
@@ -384,24 +382,17 @@ def whatsapp_share(request, item_id):
     return redirect("customer:item_detail", item_id=item.id)
 
 
-from django.views.decorators.csrf import csrf_exempt
-
-
-@csrf_exempt
+@require_POST
 def add_to_cart(request, item_id):
-    qty = 1
-    if request.method == "POST":
-        try:
-            qty = max(1, int(request.POST.get("quantity", 1)))
-        except (TypeError, ValueError):
-            qty = 1
-    elif request.method == "GET" and request.GET.get("quantity"):
-        try:
-            qty = max(1, int(request.GET.get("quantity", 1)))
-        except (TypeError, ValueError):
-            qty = 1
+    try:
+        qty = max(1, int(request.POST.get("quantity", 1)))
+    except (TypeError, ValueError):
+        qty = 1
 
-    ok, err = cart_utils.add_item(request.session, item_id, qty)
+    if request.user.is_authenticated and Item.objects.filter(pk=item_id, seller=request.user).exists():
+        ok, err = False, _("You cannot order your own product.")
+    else:
+        ok, err = cart_utils.add_item(request.session, item_id, qty)
 
     is_ajax = (
         request.headers.get("x-requested-with") == "XMLHttpRequest"
@@ -460,6 +451,8 @@ def update_cart(request, item_id):
         quantity = int(request.POST.get("quantity", 1))
     except (TypeError, ValueError):
         quantity = 1
+    if str(item_id) not in cart_utils.get_cart(request.session):
+        return redirect("customer:view_cart")
     ok, err = cart_utils.update_item(request.session, item_id, quantity)
     if not ok:
         messages.error(request, err or "Could not update cart.")
@@ -500,7 +493,12 @@ def view_cart(request):
 
 @login_required
 def checkout(request):
+    cart_before = cart_utils.get_cart(request.session)
     lines, subtotal, fiat_total = cart_utils.get_cart_lines(request.session)
+    snapshot = [[line["item"].pk, line["quantity"], str(line["unit_price"])] for line in lines]
+    if request.method == "POST" and cart_before != cart_utils.get_cart(request.session):
+        messages.warning(request, _("The cart changed. Check your items and try again."))
+        return redirect("customer:view_cart")
     if not lines:
         messages.warning(request, "Your cart is empty.")
         return redirect("customer:view_cart")
@@ -513,8 +511,10 @@ def checkout(request):
             except CheckoutError as exc:
                 messages.error(request, str(exc))
                 return redirect("customer:view_cart")
+            request.session.pop("checkout_items", None)
             return redirect("customer:order_success", order_id=order.pk)
     else:
+        request.session["checkout_items"] = snapshot
         form = CheckoutForm(user=request.user)
 
     from .services import shipping_fee
@@ -573,7 +573,7 @@ def _order_steps(order):
 @login_required
 def order_detail(request, order_id):
     order = get_object_or_404(
-        Order.objects.prefetch_related("items", "payment"),
+        Order.objects.prefetch_related("items__seller", "items__company", "payment"),
         pk=order_id,
         buyer=request.user,
     )
@@ -637,12 +637,16 @@ def order_invoice(request, order_id):
     order = get_object_or_404(
         Order.objects.prefetch_related("items"), pk=order_id
     )
-    is_buyer = order.buyer_id == request.user.id
-    is_seller = order.items.filter(seller=request.user).exists()
-    if not (is_buyer or is_seller or request.user.is_staff):
-        messages.error(request, "You do not have access to this invoice.")
+    all_lines = list(order.items.all())
+    seller_view = order.buyer_id != request.user.id and not request.user.is_staff
+    lines = [line for line in all_lines if line.seller_id == request.user.id] if seller_view else all_lines
+    if seller_view and not lines:
         return redirect("customer:home")
-    return render(request, "customer/invoice.html", {"order": order})
+    return render(request, "customer/invoice.html", {
+        "order": order, "lines": lines, "seller_view": seller_view,
+        "shared": len(lines) != len(all_lines),
+        "seller_total": sum(line.line_total_tan for line in lines),
+    })
 
 
 @login_required
@@ -668,93 +672,29 @@ def seller_orders(request):
 
 @login_required
 def seller_order_detail(request, order_id):
-    order = get_object_or_404(Order.objects.prefetch_related("payment"), pk=order_id)
-    my_items = list(order.items.filter(seller=request.user))
-    if not my_items and not request.user.is_staff:
-        messages.error(request, "You are not a seller on this order.")
+    from business.contacts import build_tel_url, normalize_tz_phone
+
+    order = get_object_or_404(Order.objects.prefetch_related("items"), pk=order_id)
+    my_items = [line for line in order.items.all() if line.seller_id == request.user.pk]
+    if not my_items:
         return redirect("customer:seller_orders")
-
-    single_seller = not order.items.exclude(seller=request.user).exists()
     if request.method == "POST":
-        if order.status == Order.STATUS_CANCELLED:
-            return redirect("customer:seller_order_detail", order_id=order.pk)
-        action = request.POST.get("action")
-        if action == "mark_paid" and (single_seller or request.user.is_staff):
-            if order.payment_status != Order.PAY_PAID:
-                order.mark_paid(
-                    reference=request.POST.get("payment_reference")
-                    or order.payment_reference,
-                    user=request.user,
-                )
-                Notification.objects.create(
-                    recipient=order.buyer,
-                    message=f"Payment confirmed for order {order.order_number}",
-                    link=reverse("customer:order_detail", args=[order.pk]),
-                )
-                messages.success(request, "Payment marked as paid.")
-            return redirect("customer:seller_order_detail", order_id=order.pk)
+        try:
+            update_sale(order.pk, request.user, request.POST.get("action"), request.POST.get("status"))
+        except CheckoutError as exc:
+            messages.error(request, str(exc))
+        return redirect("customer:seller_order_detail", order_id=order.pk)
 
-        if action == "update_status" and (single_seller or request.user.is_staff):
-            new_status = request.POST.get("status")
-            allowed = {c[0] for c in Order.STATUS_CHOICES}
-            if new_status in allowed and new_status != Order.STATUS_CANCELLED:
-                order.status = new_status
-                if new_status in dict(OrderItem.FULFILLMENT_CHOICES):
-                    order.items.exclude(fulfillment_status=OrderItem.FULFILLMENT_CANCELLED).update(
-                        fulfillment_status=new_status
-                    )
-                order.save(update_fields=["status", "updated_at"])
-                Notification.objects.create(
-                    recipient=order.buyer,
-                    message=f"Order {order.order_number} updated to {order.get_status_display()}",
-                    link=reverse("customer:order_detail", args=[order.pk]),
-                )
-                messages.success(request, "Order status updated.")
-            return redirect("customer:seller_order_detail", order_id=order.pk)
-
-        if action == "update_item":
-            line_id = request.POST.get("item_id")
-            line = get_object_or_404(
-                OrderItem, pk=line_id, order=order, seller=request.user
-            )
-            form = SellerFulfillmentForm(request.POST)
-            if form.is_valid():
-                line.fulfillment_status = form.cleaned_data["fulfillment_status"]
-                line.save(update_fields=["fulfillment_status"])
-                # Roll up order status from seller line items when all match
-                statuses = set(
-                    order.items.values_list("fulfillment_status", flat=True)
-                )
-                if statuses == {OrderItem.FULFILLMENT_COMPLETED}:
-                    order.status = Order.STATUS_COMPLETED
-                    if order.payment_status != Order.PAY_PAID and order.payment_method in (
-                        Order.PAY_MEETUP,
-                        Order.PAY_COD,
-                    ):
-                        order.mark_paid(user=request.user)
-                    else:
-                        order.save(update_fields=["status", "updated_at"])
-                elif OrderItem.FULFILLMENT_SHIPPED in statuses:
-                    order.status = Order.STATUS_SHIPPED
-                    order.save(update_fields=["status", "updated_at"])
-                elif OrderItem.FULFILLMENT_READY in statuses:
-                    order.status = Order.STATUS_READY
-                    order.save(update_fields=["status", "updated_at"])
-                elif OrderItem.FULFILLMENT_CONFIRMED in statuses:
-                    order.status = Order.STATUS_CONFIRMED
-                    order.save(update_fields=["status", "updated_at"])
-                messages.success(request, "Item fulfillment updated.")
-            return redirect("customer:seller_order_detail", order_id=order.pk)
-
-    return render(
-        request,
-        "customer/seller_order_detail.html",
-        {
-            "order": order,
-            "my_items": my_items,
-            "seller_total": sum(line.line_total_tan for line in my_items),
-            "single_seller": single_seller or request.user.is_staff,
-            "status_choices": [(key, label) for key, label in Order.STATUS_CHOICES if key != Order.STATUS_CANCELLED],
-            "fulfillment_choices": OrderItem.FULFILLMENT_CHOICES,
-        },
-    )
+    steps = handover_steps(order)
+    pending = [line for line in my_items if line.fulfillment_status not in
+               (Order.STATUS_COMPLETED, Order.STATUS_CANCELLED)]
+    current = min((steps.index(line.fulfillment_status) if line.fulfillment_status in steps else 1
+                   for line in pending), default=3)
+    single = len(my_items) == len(order.items.all())
+    return render(request, "customer/seller_order_detail.html", {
+        "order": order, "my_items": my_items, "single_seller": single,
+        "seller_total": sum(line.line_total_tan for line in my_items),
+        "can_update": bool(pending) and order.status not in (Order.STATUS_CANCELLED, Order.STATUS_COMPLETED),
+        "next_status": steps[current + 1] if current < 2 else None,
+        "phone": normalize_tz_phone(order.phone), "tel_url": build_tel_url(order.phone),
+    })

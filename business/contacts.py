@@ -7,10 +7,16 @@ def normalize_tz_phone(raw):
     """Return digits suitable for tel:/WhatsApp (prefer 255…)."""
     if not raw:
         return ""
-    digits = "".join(ch for ch in str(raw) if ch.isdigit())
-    if digits.startswith("0") and len(digits) >= 9:
-        digits = "255" + digits[1:]
-    return digits
+    if any(ch not in "+0123456789 ()-." for ch in str(raw)):
+        return ""
+    digits = "".join(ch for ch in str(raw) if ch in "0123456789")
+    if digits.startswith("00"):
+        digits = digits[2:]
+    if len(digits) == 10 and digits.startswith("0"):
+        digits = digits[1:]
+    if len(digits) == 9:
+        digits = "255" + digits
+    return digits if 10 <= len(digits) <= 15 and not digits.startswith("0") else ""
 
 
 def absolute_public_uri(request, location):
@@ -37,71 +43,31 @@ def absolute_public_uri(request, location):
 
 
 def seller_contact_phone(item):
-    """
-    Live seller contact — prefer current profile / company number
-    over a stale phone copied onto the item at post time.
-    """
-    try:
-        profile = item.seller.profile
-    except Exception:
-        profile = None
-    if profile and getattr(profile, "phone_number", None):
-        phone = profile.phone_number.strip()
-        if phone:
-            return phone
-
-    company = getattr(item, "company", None)
-    if company and getattr(company, "whatsapp_number", None):
-        phone = company.whatsapp_number.strip()
-        if phone:
-            return phone
-
-    if getattr(item, "contact_phone", None):
-        phone = item.contact_phone.strip()
-        if phone:
-            return phone
-    return ""
+    """Use the public business number for companies, even after profile edits."""
+    if item.company_id:
+        return (item.company.whatsapp_number or item.contact_phone or "").strip()
+    profile = getattr(item.seller, "profile", None)
+    return (item.contact_phone or getattr(profile, "phone_number", "") or "").strip()
 
 
 def build_item_inquiry_text(item, absolute_url, image_url=""):
-    """
-    WhatsApp / chat body.
-    Put the image URL on its own first line so WhatsApp can preview / open the photo.
-    """
-    lines = []
-    if image_url:
-        lines.append(image_url)
-        lines.append("")
-    lines.extend(
-        [
-            "Habari! Nina nia ya kununua:",
-            f"*{item.title}*",
-            f"Bei: {item.price:.0f}",
-            absolute_url,
-            "",
-            "Cash on Delivery — sitalipa kabla ya kupokea mzigo.",
-        ]
-    )
-    return "\n".join(lines)
+    return f"{build_chat_inquiry_text(item)}\n{absolute_url}"
 
 
 def build_chat_inquiry_text(item):
-    """Clean in-app chat copy — no raw URLs or WhatsApp *markdown*."""
     return (
-        f"Habari! Nina nia ya kununua {item.title}.\n"
-        f"Bei: {item.price:.0f}\n\n"
-        "Cash on Delivery — sitalipa kabla ya kupokea mzigo."
+        f"Habari! {item.title} ya Tsh {item.price:,.0f} bado ipo? "
+        "Tunaweza kukutana wapi ili niione na kulipa nikishapokea?"
     )
 
 
 def build_whatsapp_url(phone, text):
-    """Open WhatsApp app directly with prefilled text (+ image URL in text)."""
+    """Open a draft addressed to the seller, including the public product link."""
     digits = normalize_tz_phone(phone)
     encoded = quote(text)
     if digits:
         return f"https://wa.me/{digits}?text={encoded}"
-    # No seller number — still open WhatsApp so user can pick a chat
-    return f"https://wa.me/?text={encoded}"
+    return ""
 
 
 def build_tel_url(phone):

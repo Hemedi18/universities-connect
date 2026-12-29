@@ -96,7 +96,7 @@ class CustomerJourneyTests(TestCase):
         self.client.post(self.add_url, {"quantity": 3})
         response = self.client.get("/checkout/")
         self.assertContains(response, 'data-pickup="Tsh 36,000"')
-        self.assertContains(response, 'data-delivery="Tsh 36,002"')
+        self.assertContains(response, 'data-delivery="Tsh 36,000"')
         fields = {
             "full_name": "Test Buyer", "phone": "0712345678",
             "fulfillment_method": Order.FULFILLMENT_DELIVERY,
@@ -107,7 +107,7 @@ class CustomerJourneyTests(TestCase):
         response = self.client.post("/checkout/", {**fields, "address_line": "Campus gate"}, follow=True)
         self.assertContains(response, "Track order")
         order = Order.objects.get()
-        self.assertEqual(order.total_tan, Decimal("36002"))
+        self.assertEqual(order.total_tan, Decimal("36000"))
         self.assertEqual(order.campus_location, "")
         self.assertEqual(self.client.session["cart"], {})
         detail = reverse("customer:order_detail", args=[order.pk])

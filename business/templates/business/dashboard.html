@@ -10,6 +10,10 @@
 </div>
 <div class="split dashboard">
     <div class="stack">
+        <div class="seller-shortcuts">
+            <a class="btn" href="{% url 'chat:inbox' %}?list=1">{% icon 'chat' %}{% trans 'Messages' %}{% if unread_messages_count %} · {{ unread_messages_count }}{% endif %}</a>
+            <a class="btn" href="{% if company %}{% url 'company:profile' company.pk %}{% else %}{% url 'customer:personal_shop' user.pk %}{% endif %}">{% icon 'store' %}{% trans 'View shop' %}</a>
+        </div>
         <section class="panel menu sales">
             <a href="{% url 'customer:seller_orders' %}" class="row">
                 {% icon 'receipt' %}<h2 class="grow">{% trans 'Open orders' %} · {{ open_count }}</h2>{% icon 'next' %}
@@ -81,7 +85,6 @@
         <div class="panel menu">
             <a class="row" href="{% url 'business:seller_reports' %}">{% icon 'grid' %}<span class="grow">{% trans 'Analytics and storage' %}</span>{% icon 'next' %}</a>
             {% if company %}
-                <a class="row" href="{% url 'company:profile' company.pk %}">{% icon 'store' %}<span class="grow">{% trans 'View shop' %}</span>{% icon 'next' %}</a>
                 <a class="row" href="{% url 'company:edit_profile' %}">{% icon 'case' %}<span class="grow">{% trans 'Edit company' %}</span>{% icon 'next' %}</a>
             {% else %}
                 <a class="row" href="{% url 'users:edit_profile' %}">{% icon 'user' %}<span class="grow">{% trans 'Edit profile' %}</span>{% icon 'next' %}</a>

@@ -1,42 +1,19 @@
-{% extends 'business/base.html' %}
-
-{% block title %}About Us - U-Connect{% endblock %}
-
+{% extends 'customer/base.html' %}
+{% load i18n storefront %}
+{% block title %}{% trans 'About' %} · U-Connect{% endblock %}
 {% block content %}
-<section class="uc-hero-band">
-    <h1>Connecting campus commerce</h1>
-    <p class="mb-0" style="opacity:.85;max-width:36rem;margin:0 auto;">The safest, easiest way for students to buy and sell within their university community.</p>
-</section>
-
-<div class="uc-page">
-    <div class="uc-panel mb-4 text-center">
-        <h2 class="uc-panel-head" style="border:0;padding:0;margin-bottom:0.75rem;">Our mission</h2>
-        <p class="text-muted mb-0" style="max-width:40rem;margin:0 auto;">
-            U-Connect helps students trade textbooks, electronics, and dorm essentials with verified campus sellers — with chat, orders.
-        </p>
-    </div>
-
-    <h2 class="uc-page-title text-center" style="font-size:1.25rem;">Why U-Connect?</h2>
-    <div class="uc-feature-grid mb-4">
-        <div class="uc-feature">
-            <i class="bi bi-shield-check"></i>
-            <h3>Trusted community</h3>
-            <p class="text-muted mb-0">Buy and sell with students and verified companies on campus.</p>
-        </div>
-        <div class="uc-feature">
-            <i class="bi bi-chat-dots"></i>
-            <h3>Instant chat</h3>
-            <p class="text-muted mb-0">Message sellers, arrange meetups, and negotiate securely.</p>
-        </div>
-        <div class="uc-feature">
-            <i class="bi bi-bag-check"></i>
-            <h3>Full checkout</h3>
-            <p class="text-muted mb-0">Cart, orders, invoices, and payment confirmation in one place.</p>
+<div class="narrow">
+    <h1 class="section-heading">{% trans 'About' %} U-Connect</h1>
+    <div class="shop-header">
+        <div class="stack">
+            <h2>{% trans 'Find local sellers in Tanzania' %}</h2>
+            <p>{% trans 'Browse products and shops, ask the seller a question and agree where to meet or receive your order.' %}</p>
+            <div class="actions">
+                <a class="btn primary-btn" href="{% url 'customer:shops' %}">{% icon 'store' %}{% trans 'Shops' %}</a>
+                <a class="btn" href="{% url 'business:post_item' %}">{% trans 'Sell' %}</a>
+            </div>
         </div>
     </div>
-
-    <div class="text-center">
-        <a href="{% url 'customer:home' %}?view=shop" class="btn-shop">Start shopping</a>
-    </div>
+    <a class="link" href="{% url 'customer:documentation' %}">{% trans 'How it works' %}{% icon 'next' %}</a>
 </div>
 {% endblock %}

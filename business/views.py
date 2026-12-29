@@ -41,86 +41,27 @@ def view_cart_redirect(request):
 
 
 def add_to_cart_redirect(request, item_id):
-    return redirect("customer:add_to_cart", item_id=item_id)
+    if request.method == "POST":
+        from customer.views import add_to_cart
+        return add_to_cart(request, item_id)
+    return redirect("customer:item_detail", item_id=item_id)
 
 
 def remove_from_cart_redirect(request, item_id):
-    return redirect("customer:remove_from_cart", item_id=item_id)
+    if request.method == "POST":
+        from customer.views import remove_from_cart
+        return remove_from_cart(request, item_id)
+    return redirect("customer:view_cart")
 
 
 def view_company_profile_redirect(request, company_id):
     return redirect("company:profile", company_id=company_id)
 
 
-def save_item_media_urls(item, urls, start_order=0):
-    """Download and create ItemMedia rows from external image or video URLs."""
-    import os
-    import urllib.request
-    from urllib.parse import urlparse
-    from django.core.files.base import ContentFile
-    from .forms import resize_uploaded_image
-
-    added = 0
-    order = start_order
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; U-ConnectBot/1.0; +https://uconnect.edusphere.co.tz)"}
-
-    for url in urls:
-        url = (url or "").strip()
-        if not url or not (url.startswith("http://") or url.startswith("https://")):
-            continue
-        try:
-            req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                content_type = (resp.headers.get_content_type() or "").lower()
-                content = resp.read(25 * 1024 * 1024 + 10)
-                if len(content) > 25 * 1024 * 1024:
-                    continue
-
-                parsed = urlparse(url)
-                ext = os.path.splitext(parsed.path)[1].lower()
-                if not ext:
-                    if "video" in content_type:
-                        ext = ".mp4"
-                    elif "png" in content_type:
-                        ext = ".png"
-                    elif "webp" in content_type:
-                        ext = ".webp"
-                    else:
-                        ext = ".jpg"
-
-                filename = f"url_media_{item.id}_{order}{ext}"
-                cfile = ContentFile(content, name=filename)
-
-                if "video" in content_type or ext in (".mp4", ".webm", ".mov", ".m4v"):
-                    mtype = ItemMedia.MEDIA_VIDEO
-                else:
-                    mtype = ItemMedia.MEDIA_IMAGE
-                    try:
-                        resize_uploaded_image(cfile)
-                    except Exception:
-                        pass
-
-                ItemMedia.objects.create(
-                    item=item,
-                    file=cfile,
-                    media_type=mtype,
-                    sort_order=order,
-                )
-                order += 1
-                added += 1
-        except Exception:
-            continue
-
-    if added:
-        item.sync_legacy_media_fields()
-    return added
-
-
 def _save_media(request, item, existing):
     """Keep legacy cover photos when moving an older listing to the gallery."""
     remove = set(request.POST.getlist("remove_media_ids"))
     uploads = request.FILES.getlist("media_files")
-    urls = [url.strip() for url in request.POST.getlist("media_urls") if url.strip()]
     retained = []
     for index, media in enumerate(existing):
         key = str(media.id) if media.id else f"legacy-{index}"
@@ -130,7 +71,7 @@ def _save_media(request, item, existing):
         else:
             retained.append(media)
 
-    if len(retained) + len(uploads) + len(urls) > MAX_ITEM_MEDIA:
+    if len(retained) + len(uploads) > MAX_ITEM_MEDIA:
         raise ValidationError(_("You can add up to six files."))
     for upload in uploads:
         validate_uploaded_media(upload)
@@ -145,11 +86,7 @@ def _save_media(request, item, existing):
 
     if uploads:
         save_item_media_files(item, uploads, start_order=len(retained))
-    if urls:
-        added = save_item_media_urls(item, urls, start_order=len(retained) + len(uploads))
-        if added != len(urls):
-            raise ValidationError(_("Could not import the media link. Check the URL and try again."))
-    if not uploads and not urls:
+    else:
         item.sync_legacy_media_fields()
     if not item.image:
         raise ValidationError(_("Add at least one product photo."))
@@ -175,7 +112,8 @@ def _remember_meetup(form, user):
 
 def _listing_form(request, category=None, item=None):
     profile = getattr(request.user, "profile", None)
-    phone = (getattr(profile, "phone_number", None) or "").strip()
+    company = getattr(request.user, "company_profile", None)
+    phone = (getattr(company, "whatsapp_number", None) or getattr(profile, "phone_number", None) or "").strip()
     email = (request.user.email or "").strip()
     locations = list(SellerMeetupLocation.objects.filter(user=request.user))
     default = next((loc for loc in locations if loc.is_default), None)
@@ -194,14 +132,20 @@ def _listing_form(request, category=None, item=None):
             )
 
     form = ItemForm(
-        request.POST if request.method == "POST" else None, request.FILES,
+        request.POST if request.method == "POST" else None, request.FILES or None,
         category=category, instance=item, initial=initial,
     )
+    if item is None:
+        form.fields["general_location"].required = True
+    if not form.is_bound and not form["contact_method"].value():
+        form.initial["contact_method"] = "phone"
     if request.method == "POST" and form.is_valid():
         if item is None:
             form.instance.seller = request.user
             form.instance.company = getattr(request.user, "company_profile", None)
-            form.instance.contact_phone = form.instance.contact_phone or phone
+        form.instance.contact_phone = phone if company else form.instance.contact_phone or phone
+        if item and item.status in ("sold", "reserved") and form.instance.stock_quantity > 0:
+            form.instance.status = "active"
         try:
             with transaction.atomic():
                 product = form.save()
@@ -231,11 +175,12 @@ def _listing_form(request, category=None, item=None):
 
 @login_required
 def post_item(request):
-    if not getattr(getattr(request.user, "profile", None), "phone_number", "").strip():
+    if not (getattr(getattr(request.user, "company_profile", None), "whatsapp_number", None)
+            or getattr(getattr(request.user, "profile", None), "phone_number", "").strip()):
         messages.warning(request, _("Add your phone number before selling."))
         return redirect("users:edit_profile")
     category_id = request.GET.get("category")
-    category = get_object_or_404(Category, id=category_id) if category_id else None
+    category = get_object_or_404(Category, id=category_id) if category_id and category_id.isdecimal() and len(category_id) <= 18 else None
     categories = Category.objects.filter(parent=category).order_by("name")
     if not category or categories.exists():
         return render(request, "business/select_category.html", {
@@ -253,7 +198,7 @@ def manage_items(request):
         items = items.filter(Q(title__icontains=term) | Q(sku__icontains=term))
     if status == "low":
         items = items.filter(stock_quantity__lt=3, status="active")
-    elif status in ("active", "sold"):
+    elif status in ("active", "sold", "reserved"):
         items = items.filter(status=status)
     return render(request, "business/manage_items.html", {
         "items": Paginator(items, 16).get_page(request.GET.get("page")),
@@ -320,8 +265,10 @@ def delete_item_media(request, media_id):
 @login_required
 @require_POST
 def delete_item(request, item_id):
-    item = get_object_or_404(Item, pk=item_id)
-    if item.seller == request.user:
+    item = get_object_or_404(Item, pk=item_id, seller=request.user)
+    if item.order_items.exclude(fulfillment_status__in=("completed", "cancelled")).exists():
+        messages.error(request, _("Finish the open order before deleting this product."))
+    else:
         item.delete()
     return redirect("business:manage_items")
 
@@ -340,32 +287,31 @@ def seller_reports(request):
 @login_required
 @require_POST
 def upgrade_storage_plan(request):
-    """
-    Handle upgrade storage tier request.
-    Prepared cleanly for billing/payment gateway integration (M-Pesa, Tigo Pesa, TanCoin).
-    """
-    plan = request.POST.get("plan_code") or request.POST.get("plan") or "pro"
-    PLAN_QUOTAS = {
-        "free": 100,
-        "pro": 1000,
-        "business": 5000,
-    }
-    if plan not in PLAN_QUOTAS:
-        messages.error(request, "Invalid storage plan selected.")
-        return redirect("business:personal_dashboard")
+    # Plans are read-only while the marketplace has no subscription checkout.
+    return redirect("business:seller_reports")
 
-    profile = getattr(request.user, "profile", None)
-    if profile:
-        profile.storage_plan = plan
-        profile.storage_quota_mb = PLAN_QUOTAS[plan]
-        profile.save(update_fields=["storage_plan", "storage_quota_mb"])
-        messages.success(
-            request,
-            f"Storage plan updated to {profile.get_storage_plan_display()} ({profile.storage_quota_mb} MB)!",
-        )
+
+@login_required
+@require_POST
+@transaction.atomic
+def record_local_sale(request, item_id):
+    """Record an offline handover for sales agreed by phone or WhatsApp."""
+    item = get_object_or_404(Item.objects.select_for_update(), pk=item_id, seller=request.user)
+    try:
+        qty = int(request.POST.get("quantity", ""))
+        before = int(request.POST.get("available", ""))
+    except (TypeError, ValueError):
+        qty, before = 0, -1
+    if (item.status != "active" or before != item.stock_quantity
+            or not 1 <= qty <= item.stock_quantity):
+        messages.error(request, _("Check the remaining quantity and try again."))
     else:
-        messages.error(request, "User profile not found.")
-    return redirect("business:personal_dashboard")
+        item.stock_quantity -= qty
+        if not item.stock_quantity:
+            item.status = "sold"
+        item.save(update_fields=["stock_quantity", "status"])
+        messages.success(request, _("Sale recorded."))
+    return redirect("business:manage_items")
 
 
 @login_required

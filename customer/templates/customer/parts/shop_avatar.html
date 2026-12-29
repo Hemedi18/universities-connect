@@ -1,0 +1,7 @@
+{% load storefront %}
+<span class="avatar">
+    {% if company.logo %}<img src="{{ company.logo.url }}" alt="">
+    {% elif company %}{% icon 'store' %}
+    {% elif seller.profile.profile_picture and 'default_profile.jpg' not in seller.profile.profile_picture.name %}<img src="{{ seller.profile.profile_picture.url }}" alt="">
+    {% else %}{{ seller.username|first|upper }}{% endif %}
+</span>

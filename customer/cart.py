@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 
 from business.models import Item
-from tancoin.models import ExchangeRate
+from .market import listings
 
 
 def _normalize_cart(raw):
@@ -103,7 +103,7 @@ def get_cart_lines(session):
         return [], Decimal("0"), None
 
     ids = [int(k) for k in cart.keys()]
-    items = Item.objects.filter(id__in=ids, status="active").select_related(
+    items = listings().filter(id__in=ids).select_related(
         "company", "seller", "seller__profile", "category_obj"
     )
     by_id = {str(item.id): item for item in items}
@@ -139,9 +139,5 @@ def get_cart_lines(session):
     if stale:
         save_cart(session, cart)
 
-    fiat_total = None
-    ex = ExchangeRate.get_active()
-    if ex and lines:
-        fiat_total = (subtotal * ex.fiat_per_one_tan).quantize(Decimal("0.01"))
-
-    return lines, subtotal, fiat_total
+    # Legacy callers unpack three values. The catalogue already uses TZS.
+    return lines, subtotal, None

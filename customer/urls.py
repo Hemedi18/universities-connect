@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, shops
 
 app_name = "customer"
 
@@ -16,6 +16,8 @@ urlpatterns = [
         views.whatsapp_share,
         name="whatsapp_share",
     ),
+    path("shops/", shops.shops, name="shops"),
+    path("shops/<int:seller_id>/", shops.personal_shop, name="personal_shop"),
     path("saved/", views.saved_items, name="saved"),
     path("saved/<int:item_id>/", views.save_item, name="save_item"),
     path("cart/", views.view_cart, name="view_cart"),

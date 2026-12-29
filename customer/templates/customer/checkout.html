@@ -35,16 +35,12 @@
     <aside class="panel stack summary">
         <h2>{% trans 'Order summary' %}</h2>
         {% for line in cart_lines %}
-            <div class="row amount"><span>{{ line.item.title }} × {{ line.quantity }}</span><strong>{{ line.line_total|tsh }}</strong></div>
+            <div class="row amount"><span>{{ line.item.title }} × {{ line.quantity }}<br><small>{{ line.item.company.name|default:line.item.seller.get_full_name|default:line.item.seller.username }}</small></span><strong>{{ line.line_total|tsh }}</strong></div>
         {% endfor %}
-        <div class="row amount">
-            <span>{% trans 'Shipping' %}</span>
-            <strong data-pickup="{{ pickup_fee|tsh }}" data-delivery="{{ delivery_fee|tsh }}">{{ pickup_fee|tsh }}</strong>
-        </div>
+        <small data-delivery-note>{% trans 'Agree on delivery costs with the seller. They are separate from this total.' %}</small>
         <div class="row total"><strong>{% trans 'Total' %}</strong>
             <strong class="price" data-pickup="{{ pickup_total|tsh }}" data-delivery="{{ delivery_total|tsh }}">{{ pickup_total|tsh }}</strong>
         </div>
-        <noscript>{% trans 'Delivery' %} · {{ delivery_total|tsh }}</noscript>
         <p class="muted">{% trans 'Pay in cash when you receive your order.' %}</p>
         <button class="btn primary-btn">{% trans 'Place order' %}{% icon 'arrow' %}</button>
     </aside>

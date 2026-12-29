@@ -29,6 +29,7 @@
                 <div>
                     <strong>{{ line.title }} × {{ line.quantity }}</strong>
                     <p class="muted">{% trans line.get_fulfillment_status_display %}</p>
+                    <a class="link seller" href="{% url 'chat:start_chat' line.seller_id %}">{% icon 'chat' %}{{ line.company.name|default:line.seller.get_full_name|default:line.seller.username }}</a>
                 </div>
                 <strong>{{ line.line_total_tan|tsh }}</strong>
             </div>
@@ -58,7 +59,7 @@
                 <p>{% trans order.get_payment_status_display %}{% if order.payment_reference %} · {{ order.payment_reference }}{% endif %}</p>
             </div>
             <div class="row">{% trans 'Subtotal' %}<strong>{{ order.subtotal_tan|tsh }}</strong></div>
-            <div class="row">{% trans 'Shipping' %}<strong>{{ order.shipping_fee_tan|tsh }}</strong></div>
+            {% if order.shipping_fee_tan %}<div class="row">{% trans 'Shipping' %}<strong>{{ order.shipping_fee_tan|tsh }}</strong></div>{% endif %}
             {% if order.tax_tan %}<div class="row">{% trans 'Tax' %}<strong>{{ order.tax_tan|tsh }}</strong></div>{% endif %}
             <div class="row total">{% trans 'Total' %}<strong class="price">{{ order.total_tan|tsh }}</strong></div>
         </section>

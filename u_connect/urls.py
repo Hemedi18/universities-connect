@@ -104,6 +104,7 @@ def admin_mode_router(request):
     return resp
 
 urlpatterns = [
+    path("api/v1/", include("mobile_api.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
     path("set-language/<str:lang_code>/", set_language_view, name="set_language_direct"),
     path("admin/", admin_mode_router, name="admin_mode_router"),

@@ -1,0 +1,39 @@
+{% extends 'customer/base.html' %}
+{% load i18n storefront %}
+{% block title %}{% trans 'Shops' %} · U-Connect{% endblock %}
+{% block content %}
+<div class="row section-heading">
+    <h1>{% trans 'Shops' %}</h1>
+    <a class="link" href="{% url 'business:post_item' %}">+ {% trans 'Sell' %}</a>
+</div>
+<form class="shop-search" method="get">
+    <label>{% icon 'search' %}<input name="q" type="search" value="{{ term }}" aria-label="{% trans 'Shop or product' %}" placeholder="{% trans 'Shop or product' %}"></label>
+    <label>{% icon 'pin' %}<input name="area" type="search" value="{{ area }}" aria-label="{% trans 'Area' %}" placeholder="{% trans 'Area' %}"></label>
+    <button class="btn primary-btn" aria-label="{% trans 'Search' %}">{% icon 'arrow' %}</button>
+</form>
+{% if area or term %}<a class="link" href="{% url 'customer:shops' %}">{% trans 'Clear all' %} {% icon 'close' %}</a>{% endif %}
+<div class="store-grid">
+{% for seller in page %}
+    {% with company=seller.company_profile %}
+    <a class="store-card" href="{% if company %}{% url 'company:profile' company.pk %}{% else %}{% url 'customer:personal_shop' seller.pk %}{% endif %}">
+        <div class="store-window">
+            {% for product in seller.preview %}
+                <span>{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.title }}" loading="lazy">{% else %}{% icon 'box' %}{% endif %}</span>
+            {% endfor %}
+        </div>
+        <div class="row">
+            {% include 'customer/parts/shop_avatar.html' %}
+            <div class="grow">
+                <h2>{{ company.name|default:seller.get_full_name|default:seller.username }}{% if company.is_verified %} {% icon 'check' %}{% endif %}</h2>
+                <small>{% if company.district %}{{ company.district }} · {% elif seller.preview.0.get_general_location %}{{ seller.preview.0.get_general_location }} · {% endif %}{{ seller.product_count }} {% trans 'Products' %}</small>
+            </div>
+            {% icon 'next' %}
+        </div>
+    </a>
+    {% endwith %}
+{% endfor %}
+</div>
+{% if page %}{% include 'customer/parts/pager.html' %}{% else %}
+<div class="empty">{% icon 'store' %}<h2>{% trans 'No shops found' %}</h2><a class="btn" href="{% url 'customer:home' %}">{% trans 'Explore Products' %}</a></div>
+{% endif %}
+{% endblock %}

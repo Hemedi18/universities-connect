@@ -1,71 +1,57 @@
-<!DOCTYPE html>
-<html lang="en">
+{% load i18n static money_tags storefront %}
+<!doctype html>
+<html lang="{{ request.LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
-    <meta charset="UTF-8">
-    <title>Invoice {{ order.order_number }}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% trans 'Invoice' %} {{ order.order_number }} · U-Connect</title>
+    <link rel="stylesheet" href="{% static 'customer/shop.css' %}">
     <style>
-        body { font-family: Georgia, serif; max-width: 800px; margin: 40px auto; color: #222; }
-        h1 { margin-bottom: 0; }
-        .muted { color: #666; }
-        table { width: 100%; border-collapse: collapse; margin-top: 24px; }
-        th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { border-bottom: 2px solid #333; }
-        .totals { margin-top: 16px; width: 280px; margin-left: auto; }
-        .totals div { display: flex; justify-content: space-between; padding: 4px 0; }
-        .actions { margin-bottom: 24px; }
-        @media print { .actions { display: none; } }
+        body { padding: 20px var(--gutter); }
+        .invoice-line { padding-bottom: 12px; border-bottom: 1px solid var(--line); break-inside: avoid; }
+        .invoice-line > strong { text-align: end; }
+        @media print { .crumb { display: none; } body { padding: 0; } .panel { break-inside: avoid; } }
     </style>
 </head>
 <body>
-    <div class="actions">
-        <button onclick="window.print()">Print</button>
-        <a href="{% url 'customer:order_detail' order.id %}">Back</a>
+<main class="narrow stack">
+    <div class="row crumb">
+        <a href="{% if seller_view %}{% url 'customer:seller_order_detail' order.pk %}{% else %}{% url 'customer:order_detail' order.pk %}{% endif %}" class="link">{% icon 'back' %}{% trans 'Back' %}</a>
+        <button class="btn" onclick="window.print()">{% trans 'Print' %}</button>
     </div>
-    <h1>U-Connect Invoice</h1>
-    <p class="muted">{{ order.order_number }} · {{ order.created_at|date:"Y-m-d H:i" }}</p>
-
-    <p>
-        <strong>Bill to</strong><br>
-        {{ order.full_name }}<br>
-        {{ order.phone }}{% if order.email %}<br>{{ order.email }}{% endif %}<br>
-        {% if order.campus_location %}{{ order.campus_location }}<br>{% endif %}
-        {% if order.address_line %}{{ order.address_line }}{% endif %}
-    </p>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Item</th>
-                <th>Qty</th>
-                <th>Unit</th>
-                <th>Total</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for line in order.items.all %}
-            <tr>
-                <td>{{ line.title }}{% if line.sku %}<br><span class="muted">{{ line.sku }}</span>{% endif %}</td>
-                <td>{{ line.quantity }}</td>
-                <td>{{ line.unit_price_tan }}</td>
-                <td>{{ line.line_total_tan }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
-    <div class="totals">
-        <div><span>Subtotal</span><span>{{ order.subtotal_tan }}</span></div>
-        <div><span>Shipping</span><span>{{ order.shipping_fee_tan }}</span></div>
-        <div><span>Tax</span><span>{{ order.tax_tan }}</span></div>
-        <div><strong>Total</strong><strong>{{ order.total_tan }}</strong></div>
-        {% if order.total_fiat_estimate %}
-        <div class="muted"><span>Fiat estimate</span><span>{{ order.total_fiat_estimate }} {{ order.fiat_currency_code }}</span></div>
+    <div>
+        <h1>U-Connect · {% trans 'Invoice' %}</h1>
+        <p>{{ order.order_number }} · {{ order.created_at|date:"d M Y, H:i" }} · {% trans order.get_status_display %}</p>
+    </div>
+    <section class="panel">
+        <h2>{% trans 'Bill to' %}</h2>
+        <p>{{ order.full_name }}<br>{{ order.phone }}{% if order.email and not seller_view %}<br>{{ order.email }}{% endif %}
+        {% if order.campus_location %}<br>{{ order.campus_location }}{% endif %}
+        {% if order.address_line %}<br>{{ order.address_line }}{% endif %}</p>
+    </section>
+    {% if shared %}<h2>{% trans 'Your items' %}</h2>{% endif %}
+    {% for line in lines %}
+        <div class="row invoice-line">
+            <div class="grow">
+                <strong>{{ line.title }}</strong>
+                {% if line.sku %}<small>{{ line.sku }}</small>{% endif %}
+                <p>{{ line.quantity }} × {{ line.unit_price_tan|tsh }}</p>
+            </div>
+            <strong>{{ line.line_total_tan|tsh }}</strong>
+        </div>
+    {% endfor %}
+    <section class="panel stack">
+        {% if shared %}
+            <div class="row"><strong>{% trans 'Your subtotal' %}</strong><strong>{{ seller_total|tsh }}</strong></div>
+        {% else %}
+            <div class="row"><span>{% trans 'Subtotal' %}</span>{{ order.subtotal_tan|tsh }}</div>
+            {% if order.shipping_fee_tan %}<div class="row"><span>{% trans 'Shipping' %}</span>{{ order.shipping_fee_tan|tsh }}</div>{% endif %}
+            {% if order.tax_tan %}<div class="row"><span>{% trans 'Tax' %}</span>{{ order.tax_tan|tsh }}</div>{% endif %}
+            <div class="row total"><strong>{% trans 'Total' %}</strong>{{ order.total_tan|tsh }}</div>
         {% endif %}
-    </div>
-
-    <p class="muted" style="margin-top:32px;">
-        Payment: {{ order.get_payment_method_display }} · {{ order.get_payment_status_display }}
-        {% if order.payment_reference %} · Ref {{ order.payment_reference }}{% endif %}
-    </p>
+        <p>{% trans order.get_payment_method_display %} · {% if shared and lines.0.fulfillment_status == 'completed' %}{% trans 'Cash received' %}{% else %}{% trans order.get_payment_status_display %}{% endif %}
+        {% if order.payment_reference and not shared %} · {{ order.payment_reference }}{% endif %}</p>
+    </section>
+</main>
 </body>
 </html>

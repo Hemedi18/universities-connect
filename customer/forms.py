@@ -1,7 +1,8 @@
 from django import forms
 from django.utils.translation import gettext as _
 
-from .models import Order, OrderItem
+from business.contacts import normalize_tz_phone
+from .models import Order
 
 
 class CheckoutForm(forms.Form):
@@ -58,6 +59,12 @@ class CheckoutForm(forms.Form):
             if profile and profile.phone_number:
                 self.fields["phone"].initial = profile.phone_number
 
+    def clean_phone(self):
+        phone = self.cleaned_data["phone"]
+        if not normalize_tz_phone(phone):
+            raise forms.ValidationError(_("Enter a valid phone number."))
+        return phone
+
     def clean(self):
         cleaned = super().clean()
         fulfillment = cleaned.get("fulfillment_method")
@@ -82,11 +89,4 @@ class PaymentReferenceForm(forms.Form):
         max_length=100,
         label="Transaction / payment reference",
         widget=forms.TextInput(attrs={"class": "form-control"}),
-    )
-
-
-class SellerFulfillmentForm(forms.Form):
-    fulfillment_status = forms.ChoiceField(
-        choices=OrderItem.FULFILLMENT_CHOICES,
-        widget=forms.Select(attrs={"class": "form-select"}),
     )

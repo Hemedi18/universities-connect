@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "customer",
     "recommend",
     "management",
+    "mobile_api",
     "pwa",
     "jazzmin",
     # Default Django apps
@@ -164,7 +165,7 @@ LOCALE_PATHS = [
     BASE_DIR / "locale",
 ]
 
-TIME_ZONE = "UTC"
+TIME_ZONE = "Africa/Dar_es_Salaam"
 
 USE_I18N = True
 

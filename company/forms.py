@@ -3,18 +3,10 @@ from .models import Company, Review, Report, District
 
 
 class CompanyForm(forms.ModelForm):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["whatsapp_number"].required = True
-        self.fields["whatsapp_number"].label = "WhatsApp / Phone"
-        self.fields["whatsapp_number"].help_text = (
-            "Lazima — buyers watakutafuta hapa."
-        )
-
     def clean_whatsapp_number(self):
         phone = (self.cleaned_data.get("whatsapp_number") or "").strip()
-        digits = "".join(ch for ch in phone if ch.isdigit())
-        if len(digits) < 9:
+        from business.contacts import normalize_tz_phone
+        if not normalize_tz_phone(phone):
             raise forms.ValidationError(
                 "Weka namba sahihi ya WhatsApp (angalau tarakimu 9)."
             )
@@ -70,6 +62,8 @@ class CompanyForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["whatsapp_number"].required = True
+        self.fields["whatsapp_number"].widget.attrs.update(inputmode="tel", autocomplete="tel")
         self.fields["district"].queryset = District.objects.none()
 
         if "region" in self.data:
@@ -87,11 +81,14 @@ class CompanyForm(forms.ModelForm):
 
 
 class ReviewForm(forms.ModelForm):
+    rating = forms.TypedChoiceField(
+        choices=[(n, f"{n} / 5") for n in range(5, 0, -1)], coerce=int,
+    )
+
     class Meta:
         model = Review
         fields = ["rating", "comment"]
         widgets = {
-            "rating": forms.HiddenInput(),
             "comment": forms.Textarea(
                 attrs={
                     "rows": 3,

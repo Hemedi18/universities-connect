@@ -16,6 +16,7 @@
         <a href="{% querystring status=None page=None %}" {% if not status %}aria-current="true"{% endif %}>{% trans 'All' %}</a>
         <a href="{% querystring status='active' page=None %}" {% if status == 'active' %}aria-current="true"{% endif %}>{% trans 'Active' %}</a>
         <a href="{% querystring status='low' page=None %}" {% if status == 'low' %}aria-current="true"{% endif %}>{% trans 'Low stock' %}</a>
+        <a href="{% querystring status='reserved' page=None %}" {% if status == 'reserved' %}aria-current="true"{% endif %}>{% trans 'Reserved' %}</a>
         <a href="{% querystring status='sold' page=None %}" {% if status == 'sold' %}aria-current="true"{% endif %}>{% trans 'Sold' %}</a>
     </nav>
     <div class="stack">
@@ -29,8 +30,21 @@
                     <p class="muted">{% if item.status == 'active' %}{{ item.stock_quantity }} {% trans 'in stock' %}{% else %}{% trans item.status|title %}{% endif %} · {{ item.views }} {% trans 'views' %}</p>
                 </div>
             </a>
-            <div class="row">
+            <div class="row stock-actions">
                 <a class="btn grow" href="{% url 'business:edit_item' item.pk %}">{% trans 'Edit' %}</a>
+                {% if item.status == 'active' and item.stock_quantity > 0 %}
+                <button class="btn" data-open="sale-{{ item.pk }}">{% trans 'Mark sold' %}</button>
+                <dialog id="sale-{{ item.pk }}" aria-labelledby="sale-title-{{ item.pk }}">
+                    <div class="row"><h2 id="sale-title-{{ item.pk }}">{{ item.title }}</h2>{% include 'customer/parts/close.html' %}</div>
+                    <form method="post" class="stack" action="{% url 'business:local_sale' item.pk %}">
+                        {% csrf_token %}
+                        <p>{% trans 'Use this for a cash sale outside U-Connect. For an order or chat, confirm the sale there.' %}</p>
+                        <input type="hidden" name="available" value="{{ item.stock_quantity }}">
+                        <label>{% trans 'Quantity sold' %}<input type="number" name="quantity" inputmode="numeric" min="1" max="{{ item.stock_quantity }}" value="1" required></label>
+                        <button class="btn primary-btn">{% trans 'Handed over and paid' %}</button>
+                    </form>
+                </dialog>
+                {% endif %}
                 {% if item.company_id %}
                 <form method="post" action="{% url 'business:toggle_pin_item' item.pk %}">
                     {% csrf_token %}<button class="btn">{% if item.is_pinned %}{% trans 'Unpin' %}{% else %}{% trans 'Pin' %}{% endif %}</button>

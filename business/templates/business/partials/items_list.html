@@ -6,6 +6,8 @@
             {% if item.image %}<img src="{{ item.image.url }}" alt="" {% if forloop.counter > 4 %}loading="lazy"{% endif %} decoding="async">{% else %}{% icon 'box' %}{% endif %}
             {% if item.status != 'active' or item.stock_quantity < item.minimum_order_quantity or item.stock_quantity <= 0 %}
                 <span class="flag">{% trans 'Unavailable' %}</span>
+            {% elif show_pins and item.is_pinned %}
+                <span class="flag">{% trans 'Pinned' %}</span>
             {% elif item.compare_at_price > item.price %}
                 <span class="flag sale">{% trans 'Sale' %}</span>
             {% endif %}
@@ -16,12 +18,10 @@
         <div class="price">{{ item.price|tsh }}{% if item.compare_at_price > item.price %}<del>{{ item.compare_at_price|tsh }}</del>{% endif %}</div>
     </a>
     {% include "customer/parts/heart.html" %}
-    {% if item.status == 'active' and item.stock_quantity >= item.minimum_order_quantity and item.stock_quantity > 0 %}
-    <form action="{% url 'customer:add_to_cart' item.id %}" method="post" class="card-add" data-action="cart" data-added="{% trans 'Added to cart' %}">
-        {% csrf_token %}
-        <input type="hidden" name="quantity" value="{{ item.minimum_order_quantity|default:1 }}">
-        <button aria-label="{% trans 'Add to Cart' %} · {{ item.title }}">{% icon "add-cart" %}</button>
-    </form>
+    {% if user.id == item.seller_id %}
+        <a class="quick-contact" href="{% url 'business:edit_item' item.pk %}" aria-label="{% trans 'Edit' %} · {{ item.title }}">{% icon 'tool' %}</a>
+    {% elif item.status == 'active' and item.stock_quantity >= item.minimum_order_quantity and item.stock_quantity > 0 %}
+        <a class="quick-contact" href="{% url 'chat:start_chat' item.seller_id %}?item={{ item.pk }}" aria-label="{% trans 'Chat' %} · {{ item.title }}">{% icon 'chat' %}</a>
     {% endif %}
 </article>
 {% endfor %}

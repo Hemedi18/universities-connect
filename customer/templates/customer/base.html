@@ -34,6 +34,7 @@
                 <button aria-label="{% trans 'Search' %}">{% icon "search" %}</button>
                 <input type="search" name="q" placeholder="{% trans 'Search products or locations' %}" aria-label="{% trans 'Search products or locations' %}" value="{{ query }}" autocomplete="off" enterkeyhint="search">
                 {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+                {% if area %}<input type="hidden" name="area" value="{{ area }}">{% endif %}
                 {% if filter_status %}<input type="hidden" name="filter" value="{{ filter_status }}">{% endif %}
                 <div class="suggestions" hidden></div>
             </form>
@@ -45,13 +46,15 @@
         <nav class="primary" aria-label="{% trans 'Main Navigation' %}">
             <a href="{% url 'customer:home' %}" {% if app == 'customer' and route == 'home' or route == 'item_detail' %}aria-current="page"{% endif %}>{% icon 'home' %}{% trans "Home" %}</a>
             <a href="{% url 'customer:saved' %}" {% if route == 'saved' %}aria-current="page"{% endif %}>{% icon 'heart' %}{% trans "Saved" %}</a>
-            <a href="{% url 'customer:view_cart' %}" {% if route == 'view_cart' or route == 'checkout' %}aria-current="page"{% endif %}>{% icon 'cart' %}{% trans "Cart" %}<b data-cart-count {% if not cart_item_count %}hidden{% endif %}>{{ cart_item_count }}</b></a>
+            <a href="{% url 'customer:shops' %}{% if area %}?area={{ area|urlencode }}{% endif %}" {% if route == 'shops' or route == 'personal_shop' or app == 'company' %}aria-current="page"{% endif %}>{% icon 'store' %}{% trans 'Shops' %}</a>
             <a href="{% url 'chat:inbox' %}" {% if app == 'chat' %}aria-current="page"{% endif %}>{% icon 'chat' %}{% trans "Messages" %}{% if unread_messages_count %}<b>{{ unread_messages_count }}</b>{% endif %}</a>
             <a href="{% url 'users:home' %}" {% if app == 'users' or route == 'my_orders' or route == 'order_detail' or route == 'order_success' %}aria-current="page"{% endif %}>{% icon 'user' %}{% trans "Account" %}</a>
         </nav>
         {% endblock %}
         <div class="tools">
-            {% block extra_tools %}{% endblock %}
+            {% block extra_tools %}
+                <a class="icon-btn" aria-label="{% trans 'Cart' %}" href="{% url 'customer:view_cart' %}" {% if route == 'view_cart' or route == 'checkout' %}aria-current="page"{% endif %}>{% icon 'cart' %}<b data-cart-count {% if not cart_item_count %}hidden{% endif %}>{{ cart_item_count }}</b></a>
+            {% endblock %}
             {% if user.is_authenticated %}
             <a class="icon-btn" href="{% url 'business:user_notifications' %}" aria-label="{% trans 'Notifications' %}">{% icon 'bell' %}{% if unread_notifications_count %}<b>{{ unread_notifications_count }}</b>{% endif %}</a>
             {% endif %}

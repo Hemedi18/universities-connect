@@ -5,7 +5,13 @@ from django.http import JsonResponse
 from django.urls import reverse
 from django.core.cache import cache
 from django.views.decorators.http import require_POST
+from django.db import transaction
+from django.db.models import Count, Prefetch, Q
+from django.utils.translation import gettext as _
 import json
+
+from business.contacts import build_chat_inquiry_text
+from customer.market import listings
 
 from .models import Conversation, ItemDeal, Message
 from .forms import MessageForm
@@ -30,7 +36,7 @@ def _item_payload(message):
 def _active_deals_for_viewer(conversation, viewer):
     qs = list(
         ItemDeal.objects.filter(conversation=conversation)
-        .select_related("item")
+        .select_related("item", "rating")
         .order_by("-updated_at")[:8]
     )
     # Prefer pending, then sold, for header icon
@@ -44,27 +50,30 @@ def _active_deals_for_viewer(conversation, viewer):
 
 
 def get_user_conversations(user):
-    conversations = Conversation.objects.filter(participants=user).order_by("-updated_at")
+    conversations = (
+        Conversation.objects.filter(participants=user, messages__isnull=False)
+        .annotate(unread=Count("messages", filter=Q(messages__is_read=False) & ~Q(messages__sender=user)))
+        .prefetch_related(
+            Prefetch("participants", queryset=User.objects.exclude(pk=user.pk).select_related("profile", "company_profile"), to_attr="others"),
+            Prefetch("messages", queryset=Message.objects.select_related("item").order_by("-timestamp", "-pk")[:1], to_attr="latest"),
+        ).order_by("-updated_at")
+    )
     chats = []
     seen_users = set()
 
     for conv in conversations:
-        other_user = conv.participants.exclude(id=user.id).first()
+        other_user = next(iter(conv.others), None)
         if other_user:
             if other_user.id in seen_users:
                 continue
             seen_users.add(other_user.id)
 
-            last_message = conv.messages.last()
-            unread_count = (
-                conv.messages.filter(is_read=False).exclude(sender=user).count()
-            )
             chats.append(
                 {
                     "conversation": conv,
                     "other_user": other_user,
-                    "last_message": last_message,
-                    "unread_count": unread_count,
+                    "last_message": conv.latest[0],
+                    "unread_count": conv.unread,
                 }
             )
     return chats
@@ -118,14 +127,29 @@ def chat_room(request, conversation_id):
         else False
     )
 
+    # An inquiry remains a private draft until the buyer actually sends it.
+    source = request.POST if request.method == "POST" else request.GET
+    item_id = source.get("item", "")
+    draft_item = None
+    if item_id.isdecimal() and len(item_id) <= 18 and other_user.id:
+        draft_item = listings().filter(pk=item_id, seller_id=other_user.id).first()
     if request.method == "POST":
         form = MessageForm(request.POST, request.FILES)
+        if item_id and not draft_item:
+            form.add_error(None, _("Item unavailable"))
         if form.is_valid():
             message = form.save(commit=False)
             message.conversation = conversation
             message.sender = request.user
-            message.save()
-            conversation.save()
+            message.item = draft_item
+            with transaction.atomic():
+                message.save()
+                conversation.save()
+                if draft_item:
+                    deal_svc.ensure_item_deal(
+                        conversation=conversation, item=draft_item,
+                        buyer=request.user, seller=other_user,
+                    )
 
             if request.headers.get("x-requested-with") == "XMLHttpRequest":
                 return JsonResponse(
@@ -148,40 +172,9 @@ def chat_room(request, conversation_id):
                 status=400,
             )
     else:
-        form = MessageForm()
+        form = MessageForm(initial={"content": build_chat_inquiry_text(draft_item)} if draft_item else {})
 
     deal_list = _active_deals_for_viewer(conversation, request.user)
-
-    # Ensure deals exist for item-linked messages already in the thread
-    if other_user and getattr(other_user, "id", None):
-        item_ids = (
-            conversation.messages.exclude(item_id=None)
-            .values_list("item_id", "item__seller_id")
-            .distinct()
-        )
-        for item_id, seller_id in item_ids:
-            if not item_id or not seller_id:
-                continue
-            if request.user.id == seller_id:
-                buyer = other_user
-                seller = request.user
-            elif other_user.id == seller_id:
-                buyer = request.user
-                seller = other_user
-            else:
-                continue
-            from business.models import Item
-
-            item = Item.objects.filter(pk=item_id).first()
-            if item:
-                deal_svc.ensure_item_deal(
-                    conversation=conversation,
-                    item=item,
-                    buyer=buyer,
-                    seller=seller,
-                )
-        deal_list = _active_deals_for_viewer(conversation, request.user)
-
     rating_deal = next((d for d in deal_list if d.get("rating_requested")), None)
     all_chats = get_user_conversations(request.user)
 
@@ -190,6 +183,7 @@ def chat_room(request, conversation_id):
         "chat/chat_room.html",
         {
             "conversation": conversation,
+            "draft_item": draft_item,
             "chat_messages": conversation.messages.select_related("item").all(),
             "form": form,
             "other_user": other_user,
@@ -203,10 +197,11 @@ def chat_room(request, conversation_id):
 
 @login_required
 def start_chat(request, user_id):
-    from business.contacts import build_chat_inquiry_text
-    from business.models import Item
-
-    target_user = get_object_or_404(User, id=user_id)
+    target_user = get_object_or_404(User, id=user_id, is_active=True)
+    item_id = request.GET.get("item", "")
+    if item_id and (not item_id.isdecimal() or len(item_id) > 18
+                    or not listings().filter(pk=item_id, seller=target_user).exists()):
+        return redirect("customer:home")
     if target_user.id == request.user.id:
         return redirect("chat:inbox")
 
@@ -219,33 +214,8 @@ def start_chat(request, user_id):
         conversation = Conversation.objects.create()
         conversation.participants.add(request.user, target_user)
 
-    item_id = request.GET.get("item")
-    if item_id:
-        item = (
-            Item.objects.filter(pk=item_id, status="active")
-            .select_related("seller")
-            .first()
-        )
-        if item and item.seller_id == target_user.id:
-            text = build_chat_inquiry_text(item)
-            last = conversation.messages.order_by("-timestamp").first()
-            if not last or last.item_id != item.id or last.sender_id != request.user.id:
-                msg = Message(
-                    conversation=conversation,
-                    sender=request.user,
-                    content=text,
-                    item=item,
-                )
-                msg.save()
-                conversation.save()
-            deal_svc.ensure_item_deal(
-                conversation=conversation,
-                item=item,
-                buyer=request.user,
-                seller=target_user,
-            )
-
-    return redirect("chat:chat_room", conversation_id=conversation.id)
+    url = reverse("chat:chat_room", args=[conversation.id])
+    return redirect(f"{url}?item={int(item_id)}" if item_id else url)
 
 
 @login_required
@@ -336,7 +306,7 @@ def deal_mark_sold(request, deal_id):
         body = json.loads(request.body.decode() or "{}")
     except json.JSONDecodeError:
         body = {}
-    qty = body.get("quantity") or request.POST.get("quantity") or 1
+    qty = body.get("quantity", request.POST.get("quantity", 1))
     try:
         deal = deal_svc.mark_deal_sold(deal, qty)
     except ValueError as exc:

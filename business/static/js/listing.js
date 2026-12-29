@@ -5,14 +5,12 @@ const fields = listing.elements;
 const gallery = document.querySelector('#media');
 const input = fields.media_files;
 const drop = input.closest('.drop');
-const links = document.querySelector('#links');
 const maxFiles = Number(gallery.dataset.limit);
 const files = [];
 
 function validateCount() {
     const retained = gallery.querySelectorAll('input:not(:checked)').length;
-    const urls = [...links.querySelectorAll('input')].filter(entry => entry.value.trim());
-    const valid = retained + urls.length + files.length <= maxFiles;
+    const valid = retained + files.length <= maxFiles;
     document.querySelector('#media-error').hidden = valid;
     listing.querySelector('.publish button').disabled = !valid;
 }
@@ -62,14 +60,6 @@ if (typeof DataTransfer !== 'undefined') {
     });
 }
 gallery.addEventListener('change', validateCount);
-links.addEventListener('input', validateCount);
-document.querySelector('#more-link').addEventListener('click', event => {
-    const extra = links.querySelector('input').cloneNode();
-    extra.value = '';
-    links.insertBefore(extra, event.target);
-    extra.focus();
-    event.target.hidden = links.querySelectorAll('input').length >= maxFiles;
-});
 listing.addEventListener('invalid', event => {
     const parent = event.target.closest('details');
     if (parent) parent.open = true;

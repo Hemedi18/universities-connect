@@ -26,36 +26,25 @@ ALLOWED_IMAGE_TYPES = {
 
 def resize_uploaded_image(image_field, max_side=MAX_IMAGE_SIDE):
     """Downscale very large / tall uploads so product cards stay consistent."""
-    if not image_field or not getattr(image_field, "file", None):
-        return
+    from io import BytesIO
+    from PIL import Image, ImageOps
+
     try:
-        from io import BytesIO
-
-        from PIL import Image, ImageOps
-
-        image_field.file.seek(0)
-        img = Image.open(image_field.file)
-        img = ImageOps.exif_transpose(img)
-        if img.mode not in ("RGB", "L"):
-            img = img.convert("RGB")
-        elif img.mode == "L":
-            img = img.convert("RGB")
-        w, h = img.size
-        if max(w, h) <= max_side:
-            image_field.file.seek(0)
-            return
-        img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
-        buf = BytesIO()
-        img.save(buf, format="JPEG", quality=85, optimize=True)
-        buf.seek(0)
-        base = (getattr(image_field, "name", None) or "image").rsplit("/", 1)[-1]
-        base = base.rsplit(".", 1)[0] + ".jpg"
-        image_field.save(base, ContentFile(buf.read()), save=False)
-    except Exception:
-        try:
-            image_field.file.seek(0)
-        except Exception:
-            pass
+        image_field.seek(0)
+        with Image.open(image_field) as source:
+            if source.format not in {"JPEG", "PNG", "WEBP", "GIF"}:
+                raise ValidationError(_("Choose a valid product photo."))
+            if max(source.size) <= max_side:
+                source.verify()
+                image_field.seek(0)
+                return image_field
+            source.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+            img = ImageOps.exif_transpose(source).convert("RGB")
+            buf = BytesIO()
+            img.save(buf, format="JPEG", quality=85, optimize=True)
+            return ContentFile(buf.getvalue(), name=image_field.name.rsplit(".", 1)[0] + ".jpg")
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise ValidationError(_("Choose a valid product photo.")) from exc
 
 
 def detect_media_type(uploaded):
@@ -108,7 +97,7 @@ def save_item_media_files(item, files, start_order=0):
             continue
         mtype = validate_uploaded_media(uploaded)
         if mtype == ItemMedia.MEDIA_IMAGE:
-            resize_uploaded_image(uploaded)
+            uploaded = resize_uploaded_image(uploaded)
         ItemMedia.objects.create(
             item=item,
             file=uploaded,
@@ -407,9 +396,16 @@ class ItemForm(forms.ModelForm):
 
                 self.fields[field_name] = field
 
+    def clean_contact_phone(self):
+        from .contacts import normalize_tz_phone
+        phone = self.cleaned_data.get("contact_phone", "")
+        if phone and not normalize_tz_phone(phone):
+            raise forms.ValidationError(_("Enter a valid phone number."))
+        return phone
+
     def clean_price(self):
         price = self.cleaned_data["price"]
-        if price < 0:
+        if price <= 0 or price != price.to_integral_value():
             raise ValidationError(_("Enter a positive price."))
         return price
 

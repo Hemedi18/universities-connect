@@ -1,7 +1,7 @@
 {% extends 'customer/base.html' %}
 {% load static chat_extras i18n storefront %}
 
-{% block title %}{% trans "Chat with" %} {{ other_user.get_full_name|default:other_user.username }} · U-Connect{% endblock %}
+{% block title %}{% trans "Chat with" %} {{ other_user.company_profile.name|default:other_user.get_full_name|default:other_user.username }} · U-Connect{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'chat/chat.css' %}">
@@ -43,7 +43,7 @@
                     {% endif %}
                 </div>
                 <div class="chat-partner-meta">
-                    <div class="chat-partner-name" id="chat-username">{{ other_user.get_full_name|default:other_user.username }}</div>
+                    <div class="chat-partner-name" id="chat-username">{{ other_user.company_profile.name|default:other_user.get_full_name|default:other_user.username }}</div>
                     <div class="chat-partner-status{% if partner_online %} is-visible{% endif %}" id="chatPartnerStatus">
                         <span class="status-dot{% if partner_online %} is-online{% endif %}" id="chatStatusDot"></span>
                         <span id="chatStatusText">{% if partner_online %}{% trans 'Online' %}{% endif %}</span>
@@ -59,7 +59,7 @@
                     {% icon 'down' %}
                 </button>
                 <div class="deal-popover" id="dealHeaderMenu" hidden>
-                    <button type="button" class="js-deal-sold" data-deal-id="{{ header_deal.id }}" data-max="{{ header_deal.max_qty }}">
+                    <button type="button" class="js-deal-sold" data-deal-id="{{ header_deal.id }}" data-max="{{ header_deal.max_qty }}" data-min="{{ header_deal.min_qty }}">
                         {% icon 'check' %}
                         <span>{% trans 'Sold' %}</span>
                     </button>
@@ -137,6 +137,14 @@
         <div class="chat-composer">
             <form method="post" id="chatForm" enctype="multipart/form-data">
                 {% csrf_token %}
+                {{ form.non_field_errors }}
+                {% if draft_item %}
+                <div id="inquiryItem" class="row">
+                    <input type="hidden" name="item" value="{{ draft_item.pk }}">
+                    <a class="link" href="{% url 'customer:item_detail' draft_item.pk %}">{% icon 'box' %}{{ draft_item.title }}</a>
+                    <a class="icon-btn" href="{{ request.path }}" aria-label="{% trans 'Remove' %}">{% icon 'close' %}</a>
+                </div>
+                {% endif %}
                 <div id="chatAttachmentBar" class="attachment-bar" hidden>
                     <img id="chatAttachmentThumb" alt="">
                     <span id="chatAttachmentName"></span>

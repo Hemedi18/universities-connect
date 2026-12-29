@@ -2661,3 +2661,201 @@ msgstr "Namba ya simu"
 
 msgid "Used"
 msgstr "Imetumika"
+
+msgid "Agree on delivery costs with the seller. They are separate from this total."
+msgstr "Kubalianeni na muuzaji gharama ya kufikisha bidhaa. Haijajumuishwa kwenye jumla hii."
+
+msgid "Are you satisfied with the product and seller?"
+msgstr "Umeridhika na bidhaa na huduma ya muuzaji?"
+
+msgid "Attach image"
+msgstr "Ambatisha picha"
+
+msgid "Back to Messages"
+msgstr "Rudi kwenye ujumbe"
+
+msgid "Can you tell us more?"
+msgstr "Tueleze zaidi"
+
+msgid "Cash received"
+msgstr "Malipo yamepokelewa"
+
+msgid "Chat with"
+msgstr "Ongea na"
+
+msgid "Confirm order"
+msgstr "Thibitisha oda"
+
+msgid "Confirm purchase"
+msgstr "Thibitisha ununuzi"
+
+msgid "Confirm sold"
+msgstr "Thibitisha mauzo"
+
+msgid "Could not send message. Try again."
+msgstr "Ujumbe haujatumwa. Jaribu tena."
+
+msgid "Enter quantity sold (stock will decrease)."
+msgstr "Weka idadi uliyouza. Tutapunguza bidhaa zilizobaki."
+
+msgid "Handed over and paid"
+msgstr "Nimekabidhi bidhaa na kupokea pesa"
+
+msgid "How was"
+msgstr "Umeionaje"
+
+msgid "How would you rate this purchase?"
+msgstr "Ungeupa ununuzi huu nyota ngapi?"
+
+msgid "Image must be 2 MB or smaller."
+msgstr "Picha isizidi MB 2."
+
+msgid "Mark deal"
+msgstr "Mauzo"
+
+msgid "Meet in a public place. Check the item, then pay in cash."
+msgstr "Kutaneni sehemu ya wazi yenye watu. Kagua bidhaa kabla ya kulipa taslimu."
+
+msgid "No matching conversations"
+msgstr "Hakuna mazungumzo yaliyopatikana"
+
+msgid "No reviews yet."
+msgstr "Bado hakuna maoni."
+
+msgid "No shops found"
+msgstr "Hakuna maduka yaliyopatikana"
+
+msgid "Not sold"
+msgstr "Haijauzwa"
+
+msgid "Online"
+msgstr "Yupo mtandaoni"
+
+msgid "Open link"
+msgstr "Fungua kiungo"
+
+msgid "Order for pickup or delivery"
+msgstr "Agiza uchukue au uletewe"
+
+msgid "Out for delivery"
+msgstr "Ipo njiani"
+
+msgid "Photo"
+msgstr "Picha"
+
+msgid "Please select a star rating."
+msgstr "Chagua idadi ya nyota."
+
+msgid "Rate"
+msgstr "Tathmini"
+
+msgid "Ready for pickup"
+msgstr "Tayari kuchukuliwa"
+
+msgid "Remove photo"
+msgstr "Ondoa picha"
+
+msgid "Scroll to latest"
+msgstr "Nenda kwenye ujumbe wa mwisho"
+
+msgid "Search chats"
+msgstr "Tafuta mazungumzo"
+
+msgid "Search chats..."
+msgstr "Tafuta mazungumzo…"
+
+msgid "Send Message"
+msgstr "Tuma ujumbe"
+
+msgid "Shop or product"
+msgstr "Duka au bidhaa"
+
+msgid "Shops"
+msgstr "Maduka"
+
+msgid "Star rating"
+msgstr "Idadi ya nyota"
+
+msgid "Start of conversation. Say hello!"
+msgstr "Anza mazungumzo kwa salamu."
+
+msgid "Submit"
+msgstr "Tuma"
+
+msgid "Verified"
+msgstr "Imethibitishwa"
+
+msgid "View product"
+msgstr "Angalia bidhaa"
+
+msgid "We would love to hear your thoughts!"
+msgstr "Tupe maoni yako."
+
+msgid "typing..."
+msgstr "anaandika…"
+
+msgid "Report sent."
+msgstr "Ripoti imetumwa."
+
+msgid "Enter a valid phone number."
+msgstr "Weka namba sahihi ya simu."
+
+msgid "You cannot order your own product."
+msgstr "Huwezi kuagiza bidhaa yako mwenyewe."
+
+msgid "The cart changed. Check your items and try again."
+msgstr "Kapu limebadilika. Hakiki bidhaa zako kisha ujaribu tena."
+
+msgid "This order can no longer be cancelled."
+msgstr "Huwezi kughairi oda hii tena."
+
+msgid "After receiving cash, confirm the sale once in the order or chat. For a phone or WhatsApp sale, use Mark sold in My products."
+msgstr "Ukipokea pesa, thibitisha mauzo mara moja kwenye oda au mazungumzo. Kwa mauzo ya simu au WhatsApp, chagua Imeuzwa kwenye Bidhaa zangu."
+
+msgid "Agree on delivery costs with the seller. They are separate from the product price."
+msgstr "Kubalianeni na muuzaji gharama ya kufikisha bidhaa. Gharama hii ni tofauti na bei ya bidhaa."
+
+msgid "Browse products and shops, ask the seller a question and agree where to meet or receive your order."
+msgstr "Angalia bidhaa na maduka, muulize muuzaji maswali na mkubaliane mahali pa kukutana au kupokea bidhaa."
+
+msgid "Chat with support"
+msgstr "Ongea na huduma kwa wateja"
+
+msgid "Choose a category, add a photo, set your price in Tsh and enter your area. Your products appear together in your shop."
+msgstr "Chagua aina ya bidhaa, ongeza picha, weka bei kwa shilingi na andika eneo lako. Bidhaa zako zitaonekana pamoja dukani kwako."
+
+msgid "Find a seller"
+msgstr "Tafuta muuzaji"
+
+msgid "Find local sellers in Tanzania"
+msgstr "Tafuta wauzaji nchini Tanzania"
+
+msgid "How it works"
+msgstr "Jinsi ya kutumia"
+
+msgid "Mark sold"
+msgstr "Imeuzwa"
+
+msgid "Quantity sold"
+msgstr "Idadi iliyouzwa"
+
+msgid "Reserved"
+msgstr "Imehifadhiwa kwa oda"
+
+msgid "Search by product or area. Open a listing to chat, call or send a WhatsApp message."
+msgstr "Tafuta bidhaa au eneo. Fungua bidhaa ili uongee na muuzaji, umpige simu au umtumie ujumbe wa WhatsApp."
+
+msgid "Use this for a cash sale outside U-Connect. For an order or chat, confirm the sale there."
+msgstr "Tumia hapa kwa mauzo ya nje ya U-Connect. Kwa oda au mazungumzo ya hapa, thibitisha mauzo huko."
+
+msgid "Check the remaining quantity and try again."
+msgstr "Hakiki idadi iliyobaki kisha jaribu tena."
+
+msgid "Sale recorded."
+msgstr "Mauzo yamerekodiwa."
+
+msgid "Finish the open order before deleting this product."
+msgstr "Kamilisha oda kabla ya kufuta bidhaa hii."
+
+msgid "Choose a valid product photo."
+msgstr "Chagua picha sahihi ya bidhaa."

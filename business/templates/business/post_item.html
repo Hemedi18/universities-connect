@@ -34,13 +34,6 @@
                 <input type="file" name="media_files" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,video/x-m4v">
             </label>
             <small>{% trans 'Up to six files. Your first photo is the cover.' %}</small>
-            <details>
-                <summary>{% trans 'Add from a link' %}</summary>
-                <div class="stack" id="links">
-                    <input type="url" name="media_urls" placeholder="https://" aria-label="{% trans 'Media link' %}">
-                    <button type="button" class="link" id="more-link">+ {% trans 'Add another link' %}</button>
-                </div>
-            </details>
             <span id="media-error" class="danger" role="alert" hidden>{% trans 'You can add up to six files.' %}</span>
         </section>
         <section class="panel stack">
@@ -101,11 +94,15 @@
             </div>
         </section>
         <details class="panel" {% if form.contact_phone.errors or form.contact_method.errors or form.contact_email.errors %}open{% endif %}>
-            <summary>{% trans 'Contact details' %} · {{ form.contact_phone.value|default:registered_phone }}</summary>
+            <summary>{% trans 'Contact details' %} · {% if user.company_profile %}{{ registered_phone }}{% else %}{{ form.contact_phone.value|default:registered_phone }}{% endif %}</summary>
             <div class="stack">
-                <label>{% trans 'Preferred contact' %}{{ form.contact_method }}{{ form.contact_method.errors }}</label>
+                {{ form.contact_method.as_hidden }}{{ form.contact_method.errors }}
+                {% if user.company_profile %}
+                <a class="link" href="{% url 'company:edit_profile' %}">{% trans 'Edit company' %}</a>
+                {% else %}
                 <label>{% trans 'Phone number' %}{{ form.contact_phone }}{{ form.contact_phone.errors }}</label>
-                <label>{% trans 'Email' %}{{ form.contact_email }}{{ form.contact_email.errors }}</label>
+                {% endif %}
+                {{ form.contact_email.as_hidden }}{{ form.contact_email.errors }}
             </div>
         </details>
         <div class="publish">

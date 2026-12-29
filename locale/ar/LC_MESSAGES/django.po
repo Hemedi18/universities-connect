@@ -2644,3 +2644,201 @@ msgstr "رقم الهاتف"
 
 msgid "Used"
 msgstr "مستعمل"
+
+msgid "Agree on delivery costs with the seller. They are separate from this total."
+msgstr "اتفق مع البائع على تكلفة التوصيل فهي غير مشمولة في هذا المجموع."
+
+msgid "Are you satisfied with the product and seller?"
+msgstr "هل أنت راض عن المنتج والبائع؟"
+
+msgid "Attach image"
+msgstr "إرفاق صورة"
+
+msgid "Back to Messages"
+msgstr "العودة إلى الرسائل"
+
+msgid "Can you tell us more?"
+msgstr "أخبرنا بالمزيد"
+
+msgid "Cash received"
+msgstr "تم استلام المبلغ نقداً"
+
+msgid "Chat with"
+msgstr "الدردشة مع"
+
+msgid "Confirm order"
+msgstr "تأكيد الطلب"
+
+msgid "Confirm purchase"
+msgstr "تأكيد الشراء"
+
+msgid "Confirm sold"
+msgstr "تأكيد البيع"
+
+msgid "Could not send message. Try again."
+msgstr "تعذر إرسال الرسالة. حاول مجدداً."
+
+msgid "Enter quantity sold (stock will decrease)."
+msgstr "أدخل الكمية المباعة ليتم خصمها من المخزون."
+
+msgid "Handed over and paid"
+msgstr "سلّمت المنتج واستلمت المبلغ"
+
+msgid "How was"
+msgstr "كيف كان"
+
+msgid "How would you rate this purchase?"
+msgstr "كيف تقيّم عملية الشراء؟"
+
+msgid "Image must be 2 MB or smaller."
+msgstr "يجب ألا يتجاوز حجم الصورة ٢ ميغابايت."
+
+msgid "Mark deal"
+msgstr "حالة البيع"
+
+msgid "Meet in a public place. Check the item, then pay in cash."
+msgstr "التقيا في مكان عام. افحص المنتج ثم ادفع نقداً."
+
+msgid "No matching conversations"
+msgstr "لا توجد محادثات مطابقة"
+
+msgid "No reviews yet."
+msgstr "لا توجد مراجعات حتى الآن."
+
+msgid "No shops found"
+msgstr "لم يتم العثور على متاجر"
+
+msgid "Not sold"
+msgstr "لم يُبَع"
+
+msgid "Online"
+msgstr "متصل"
+
+msgid "Open link"
+msgstr "فتح الرابط"
+
+msgid "Order for pickup or delivery"
+msgstr "اطلب للاستلام أو التوصيل"
+
+msgid "Out for delivery"
+msgstr "خرج للتوصيل"
+
+msgid "Photo"
+msgstr "صورة"
+
+msgid "Please select a star rating."
+msgstr "اختر عدد النجوم."
+
+msgid "Rate"
+msgstr "تقييم"
+
+msgid "Ready for pickup"
+msgstr "جاهز للاستلام"
+
+msgid "Remove photo"
+msgstr "إزالة الصورة"
+
+msgid "Scroll to latest"
+msgstr "الانتقال إلى أحدث رسالة"
+
+msgid "Search chats"
+msgstr "البحث في المحادثات"
+
+msgid "Search chats..."
+msgstr "ابحث في المحادثات…"
+
+msgid "Send Message"
+msgstr "إرسال رسالة"
+
+msgid "Shop or product"
+msgstr "متجر أو منتج"
+
+msgid "Shops"
+msgstr "المتاجر"
+
+msgid "Star rating"
+msgstr "التقييم بالنجوم"
+
+msgid "Start of conversation. Say hello!"
+msgstr "ابدأ المحادثة بالتحية."
+
+msgid "Submit"
+msgstr "إرسال"
+
+msgid "Verified"
+msgstr "تم التحقق"
+
+msgid "View product"
+msgstr "عرض المنتج"
+
+msgid "We would love to hear your thoughts!"
+msgstr "نود معرفة رأيك."
+
+msgid "typing..."
+msgstr "يكتب…"
+
+msgid "Report sent."
+msgstr "تم إرسال البلاغ."
+
+msgid "Enter a valid phone number."
+msgstr "أدخل رقم هاتف صحيحاً."
+
+msgid "You cannot order your own product."
+msgstr "لا يمكنك طلب منتجك الخاص."
+
+msgid "The cart changed. Check your items and try again."
+msgstr "تغيرت السلة. راجع منتجاتك وحاول مجدداً."
+
+msgid "This order can no longer be cancelled."
+msgstr "لم يعد بالإمكان إلغاء هذا الطلب."
+
+msgid "After receiving cash, confirm the sale once in the order or chat. For a phone or WhatsApp sale, use Mark sold in My products."
+msgstr "بعد استلام النقد، أكّد البيع مرة واحدة في الطلب أو المحادثة. للمبيعات عبر الهاتف أو واتساب، اختر تم البيع في منتجاتي."
+
+msgid "Agree on delivery costs with the seller. They are separate from the product price."
+msgstr "اتفق مع البائع على رسوم التوصيل فهي منفصلة عن سعر المنتج."
+
+msgid "Browse products and shops, ask the seller a question and agree where to meet or receive your order."
+msgstr "تصفّح المنتجات والمتاجر واسأل البائع واتفق معه على مكان اللقاء أو استلام الطلب."
+
+msgid "Chat with support"
+msgstr "الدردشة مع الدعم"
+
+msgid "Choose a category, add a photo, set your price in Tsh and enter your area. Your products appear together in your shop."
+msgstr "اختر فئة وأضف صورة وحدد سعرك بالشلن التنزاني وأدخل منطقتك. ستظهر منتجاتك معاً في متجرك."
+
+msgid "Find a seller"
+msgstr "ابحث عن بائع"
+
+msgid "Find local sellers in Tanzania"
+msgstr "ابحث عن بائعين في تنزانيا"
+
+msgid "How it works"
+msgstr "طريقة الاستخدام"
+
+msgid "Mark sold"
+msgstr "تم البيع"
+
+msgid "Quantity sold"
+msgstr "الكمية المباعة"
+
+msgid "Reserved"
+msgstr "محجوز"
+
+msgid "Search by product or area. Open a listing to chat, call or send a WhatsApp message."
+msgstr "ابحث بالمنتج أو المنطقة. افتح الإعلان للدردشة أو الاتصال أو إرسال رسالة واتساب."
+
+msgid "Use this for a cash sale outside U-Connect. For an order or chat, confirm the sale there."
+msgstr "استخدم هذا الخيار للبيع النقدي خارج U-Connect. إذا تم البيع عبر طلب أو محادثة فأكّده هناك."
+
+msgid "Check the remaining quantity and try again."
+msgstr "راجع الكمية المتبقية وحاول مجدداً."
+
+msgid "Sale recorded."
+msgstr "تم تسجيل البيع."
+
+msgid "Finish the open order before deleting this product."
+msgstr "أكمل الطلب المفتوح قبل حذف هذا المنتج."
+
+msgid "Choose a valid product photo."
+msgstr "اختر صورة صالحة للمنتج."

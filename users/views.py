@@ -37,7 +37,7 @@ def edit_profile(request):
             profile_form.save_m2m()
             # Keep listings in sync so buyers always see the new number
             phone = (new_profile.phone_number or "").strip()
-            updated = Item.objects.filter(seller=request.user).update(
+            updated = Item.objects.filter(seller=request.user, company__isnull=True).update(
                 contact_phone=phone
             )
             messages.success(

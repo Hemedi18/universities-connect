@@ -292,6 +292,7 @@
     if (chatForm) {
         chatForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (chatSendBtn?.disabled) return;
             const textVal = (chatInput ? chatInput.value : '').trim();
             const hasImage = Boolean(imageInput && imageInput.files && imageInput.files.length > 0);
             if (!textVal && !hasImage) return;
@@ -310,6 +311,11 @@
                 const data = await res.json();
                 if (res.ok && data.status === 'success' && data.message) {
                     appendChatMessage(data.message, true);
+                    const inquiryItem = document.getElementById('inquiryItem');
+                    if (inquiryItem) {
+                        inquiryItem.remove();
+                        history.replaceState(null, '', window.location.pathname);
+                    }
                     if (chatInput) {
                         chatInput.value = '';
                         resizeInput();
@@ -376,7 +382,8 @@
             const max = parseInt(btn.dataset.max || '1', 10);
             if (soldQtyInput) {
                 soldQtyInput.max = String(Math.max(1, max));
-                soldQtyInput.value = '1';
+                soldQtyInput.min = btn.dataset.min || '1';
+                soldQtyInput.value = soldQtyInput.min;
             }
             if (dealMenu) dealMenu.hidden = true;
             if (dealBtn) dealBtn.setAttribute('aria-expanded', 'false');
@@ -386,7 +393,7 @@
 
     if (soldQtyConfirm) {
         soldQtyConfirm.addEventListener('click', () => {
-            if (!pendingSoldDealId) return;
+            if (!pendingSoldDealId || (soldQtyInput && !soldQtyInput.reportValidity())) return;
             const qty = parseInt((soldQtyInput && soldQtyInput.value) || '1', 10);
             postJSON(`/chat/deal/${pendingSoldDealId}/sold/`, { quantity: qty })
                 .then((data) => {

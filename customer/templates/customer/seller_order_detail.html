@@ -9,70 +9,56 @@
 <div class="split">
     <div class="stack">
         <section class="panel stack">
-            <h1>{{ order.order_number }}</h1>
-            <div class="row"><span class="pill {% if order.status == 'cancelled' %}cancelled{% endif %}">{% trans order.get_status_display %}</span><small>{{ order.created_at|date:'d M Y, H:i' }}</small></div>
-            <div class="row"><strong>{{ order.full_name }}</strong><a href="tel:{{ order.phone }}" class="link">{% icon 'phone' %}{{ order.phone }}</a></div>
+            <div class="row"><h1>{{ order.full_name }}</h1><span class="pill">{% trans order.get_status_display %}</span></div>
+            <small>{{ order.order_number }} · {{ order.created_at|date:'d M Y, H:i' }}</small>
             <div>
                 <strong>{% if order.fulfillment_method == 'delivery' %}{% trans 'Delivery' %}{% else %}{% trans 'Pickup' %}{% endif %}</strong>
                 <p>{{ order.campus_location|default:order.address_line }}</p>
                 {% if order.notes %}<p>{{ order.notes }}</p>{% endif %}
+            </div>
+            <div class="contacts seller-contact">
+                <a class="btn" href="{% url 'chat:start_chat' order.buyer_id %}">{% icon 'chat' %}{% trans 'Chat' %}</a>
+                {% if phone %}<a class="btn" href="https://wa.me/{{ phone }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+                <a class="btn" href="{{ tel_url }}">{% icon 'phone' %}{{ order.phone }}</a>
             </div>
         </section>
         <section class="panel stack">
             <h2>{% trans 'Your items' %}</h2>
             {% for line in my_items %}
                 <div class="row amount"><div><strong>{{ line.title }} × {{ line.quantity }}</strong><p class="muted">{% trans line.get_fulfillment_status_display %}</p></div><strong>{{ line.line_total_tan|tsh }}</strong></div>
-                {% if order.status != 'cancelled' %}
-                <details {% if not single_seller %}open{% endif %}>
-                    <summary>{% trans 'Update item' %}</summary>
-                    <form method="post" class="stack">
-                        {% csrf_token %}
-                        <input type="hidden" name="action" value="update_item">
-                        <input type="hidden" name="item_id" value="{{ line.id }}">
-                        <select name="fulfillment_status" aria-label="{{ line.title }}">
-                            {% for value, label in fulfillment_choices %}
-                                <option value="{{ value }}" {% if line.fulfillment_status == value %}selected{% endif %}>{% trans label %}</option>
-                            {% endfor %}
-                        </select>
-                        <button class="btn">{% trans 'Save changes' %}</button>
-                    </form>
-                </details>
-                {% endif %}
             {% endfor %}
         </section>
     </div>
-    <aside class="stack">
-        {% if single_seller and order.status != 'cancelled' %}
-        <form method="post" class="panel stack">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="update_status">
-            <label>{% trans 'Order status' %}
-                <select name="status">
-                    {% for value, label in status_choices %}
-                    <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{% trans label %}</option>
-                    {% endfor %}
-                </select>
-            </label>
-            <button class="btn primary-btn">{% trans 'Save status' %}</button>
-        </form>
+    <aside class="panel stack">
+        <h2>{% trans order.get_payment_method_display %}</h2>
+        {% if single_seller %}
+            <div class="row total">{% trans 'Total' %}<strong>{{ order.total_tan|tsh }}</strong></div>
+        {% else %}
+            <div class="row total">{% trans 'Your subtotal' %}<strong>{{ seller_total|tsh }}</strong></div>
         {% endif %}
-        <section class="panel stack">
-            <div class="row"><strong>{% trans 'Payment' %}</strong><span class="pill">{% trans order.get_payment_status_display %}</span></div>
-            <p>{% trans order.get_payment_method_display %}</p>
-            {% if order.payment_reference %}<strong>{{ order.payment_reference }}</strong>{% endif %}
-            {% if single_seller %}
-                <div class="row total">{% trans 'Total' %}<strong>{{ order.total_tan|tsh }}</strong></div>
-                {% if order.payment_status != 'paid' and order.status != 'cancelled' %}
-                    <form method="post" data-confirm="{% trans 'Confirm payment received?' %} {{ order.total_tan|tsh }}">
-                        {% csrf_token %}<input type="hidden" name="action" value="mark_paid">
-                        <button class="btn">{% trans 'Confirm payment received' %}</button>
-                    </form>
-                {% endif %}
-            {% else %}
-                <div class="row total">{% trans 'Your subtotal' %}<strong>{{ seller_total|tsh }}</strong></div>
-                <small>{% trans 'This order has multiple sellers. Update your items individually.' %}</small>
+        {% if can_update %}
+            {% if next_status %}
+            <form method="post" class="stack">
+                {% csrf_token %}<input type="hidden" name="action" value="update_status">
+                <button class="btn primary-btn" name="status" value="{{ next_status }}">
+                    {% if next_status == 'confirmed' %}{% trans 'Confirm order' %}{% elif next_status == 'shipped' %}{% trans 'Out for delivery' %}{% else %}{% trans 'Ready for pickup' %}{% endif %}
+                </button>
+            </form>
             {% endif %}
-        </section>
+            {% if order.payment_method == 'cash_on_delivery' or order.payment_method == 'campus_meetup' %}
+            <form method="post" class="stack" data-confirm="{% trans 'Confirm payment received?' %} {% if single_seller %}{{ order.total_tan|tsh }}{% else %}{{ seller_total|tsh }}{% endif %}">
+                {% csrf_token %}
+                <button class="btn {% if not next_status %}primary-btn{% endif %}" name="action" value="cash_received">{% icon 'check' %}{% trans 'Handed over and paid' %}</button>
+            </form>
+            {% endif %}
+            {% if single_seller and order.can_cancel %}
+                <form method="post" class="stack" data-confirm="{% trans 'Cancel this order?' %}">
+                    {% csrf_token %}<button name="action" value="cancel" class="link danger">{% trans 'Cancel order' %}</button>
+                </form>
+            {% endif %}
+        {% elif order.status != 'cancelled' %}
+            <p>{% if not single_seller and my_items.0.fulfillment_status == 'completed' %}{% trans 'Cash received' %}{% else %}{% trans order.get_payment_status_display %}{% endif %}</p>
+        {% endif %}
     </aside>
 </div>
 {% endblock %}

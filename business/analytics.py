@@ -222,9 +222,9 @@ def get_user_analytics(user: User) -> dict:
     ).exclude(sender=user).distinct().count()
     total_read_chats = max(item_read_chats, deal_read_chats)
 
-    # 4. Total Buyers (Unique users who placed completed/confirmed orders or bought deals)
+    # 4. Total Buyers (Unique users who completed a handover or bought through chat)
     order_buyer_ids = set(
-        OrderItem.objects.filter(seller=user)
+        OrderItem.objects.filter(seller=user, fulfillment_status=OrderItem.FULFILLMENT_COMPLETED)
         .values_list("order__buyer_id", flat=True)
         .distinct()
     )
@@ -307,7 +307,7 @@ def get_user_analytics(user: User) -> dict:
 
             # Buyers for this category
             cat_order_buyers = set(
-                OrderItem.objects.filter(seller=user, item_id__in=iids)
+                OrderItem.objects.filter(seller=user, item_id__in=iids, fulfillment_status=OrderItem.FULFILLMENT_COMPLETED)
                 .values_list("order__buyer_id", flat=True)
             )
             cat_deal_buyers = set(

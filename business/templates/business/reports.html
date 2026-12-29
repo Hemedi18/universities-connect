@@ -40,19 +40,6 @@
                 <dt>{% trans 'Messages' %}</dt><dd>{{ storage.chat_formatted }}</dd>
                 <dt>{% trans 'Profile picture' %}</dt><dd>{{ storage.profile_formatted }}</dd>
             </dl>
-            <details>
-                <summary>{{ storage.plan_name }}</summary>
-                <form class="stack" method="post" action="{% url 'business:upgrade_storage_plan' %}" data-confirm="{% trans 'Change storage plan?' %}">
-                    {% csrf_token %}
-                    <select name="plan_code" required aria-label="{% trans 'Storage' %}">
-                        <option value="">{% trans 'Change plan' %}</option>
-                        <option value="free">Free · 100 MB</option>
-                        <option value="pro">Pro · 1 GB · Tsh 5,000 / {% trans 'month' %}</option>
-                        <option value="business">Business · 5 GB · Tsh 15,000 / {% trans 'month' %}</option>
-                    </select>
-                    <button class="btn">{% trans 'Change plan' %}</button>
-                </form>
-            </details>
         </section>
     </div>
 </div>
